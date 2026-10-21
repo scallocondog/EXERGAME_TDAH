@@ -1,6 +1,5 @@
 // RF-13: escena de Corta sin fallar; dibuja lo que exponen las reglas
 using System.Collections.Generic;
-using MoviMente.Gestures;
 using UnityEngine;
 
 namespace MoviMente.Games.CortaSinFallar
@@ -25,6 +24,8 @@ namespace MoviMente.Games.CortaSinFallar
         [SerializeField] private Color forbiddenColor = new Color32(0x8a, 0x9b, 0xa3, 0xff);
         [SerializeField] private Color hitColor = new Color32(0x58, 0xcf, 0xa6, 0xff);
         [SerializeField] private Color errorColor = new Color32(0xe7, 0x9a, 0x86, 0xff);
+        // Más clara que la franja: se ve dónde está apuntando el celular sin distraer.
+        [SerializeField] private Color pointerColor = new Color32(0x3f, 0x82, 0x99, 0xff);
         [SerializeField] private float hitFlashSeconds = 0.2f;
         [SerializeField] private float errorFlashSeconds = 0.1f;
 
@@ -34,8 +35,9 @@ namespace MoviMente.Games.CortaSinFallar
         private Material fruitMaterial;
         private Material forbiddenMaterial;
         private CortaEffects effects;
-        private Vector3 slashCenter;
-        private float slashWidth;
+        private Transform pointer;
+        private float bandCenterY;
+        private float bandHeight;
         private CortaSinFallarRules rules;
         private float flashUntil;
         private Color flashColor;
@@ -53,16 +55,16 @@ namespace MoviMente.Games.CortaSinFallar
                 new Vector3(0f, -0.2f, 0f), new Vector3(fieldHalfWidth * 2f, 0.1f, 1.4f));
             float bandBottom = CortaSinFallarRules.BandLow * fieldHeight;
             float bandTop = CortaSinFallarRules.BandHigh * fieldHeight;
+            bandCenterY = (bandBottom + bandTop) / 2f;
+            bandHeight = bandTop - bandBottom;
             CreateBlock("Zona de corte", bandMaterial,
-                new Vector3(0f, (bandBottom + bandTop) / 2f, 1f), new Vector3(fieldHalfWidth * 2.3f, bandTop - bandBottom, 0.1f));
+                new Vector3(0f, bandCenterY, 1f), new Vector3(fieldHalfWidth * 2.3f, bandHeight, 0.1f));
+            // El puntero va pegado delante de la franja y detrás de las frutas.
+            pointer = CreateBlock("Puntero", NewMaterial(lit, pointerColor),
+                new Vector3(0f, bandCenterY, 0.9f), new Vector3(1f, bandHeight, 0.05f));
 
-            // El tajo pasa justo delante de las frutas y a lo ancho del campo: más cerca
-            // de la cámara que la franja, se vería más ancho que ella.
             effects = GetComponent<CortaEffects>();
             if (effects == null) effects = gameObject.AddComponent<CortaEffects>();
-            slashCenter = new Vector3(0f, (bandBottom + bandTop) / 2f, -0.05f);
-            slashWidth = fieldHalfWidth * 2f;
-            CoreSystems.Instance.PadInput.GestureDetected += OnGesture;
 
             CoreSystems.Instance.Runner.Begin(CortaSinFallarGame.CreateDefinition(onRulesCreated: Bind), difficulty,
                 CortaSinFallarRules.PlayerSlot);
@@ -71,11 +73,7 @@ namespace MoviMente.Games.CortaSinFallar
         private void OnDestroy()
         {
             Unbind();
-            if (CoreSystems.Instance != null)
-            {
-                CoreSystems.Instance.PadInput.GestureDetected -= OnGesture;
-                CoreSystems.Instance.Runner.End();
-            }
+            if (CoreSystems.Instance != null) CoreSystems.Instance.Runner.End();
             foreach (Material material in materials) Destroy(material);
         }
 
@@ -91,7 +89,12 @@ namespace MoviMente.Games.CortaSinFallar
                 view.transform.Rotate(0f, spin, spin * 0.5f, Space.Self);
             }
             bandMaterial.color = Time.time < flashUntil ? flashColor : bandColor;
+            pointer.localPosition = new Vector3(rules.PointerX * fieldHalfWidth, bandCenterY, 0.9f);
+            pointer.localScale = new Vector3(CutWidth, bandHeight, 0.05f);
         }
+
+        // Ancho en la escena de lo que corta un swing alrededor del puntero.
+        private float CutWidth => rules.CutHalfWidth * 2f * fieldHalfWidth;
 
         // Las reglas cambian en cada partida y al reintentar.
         private void Bind(CortaSinFallarRules next)
@@ -101,6 +104,7 @@ namespace MoviMente.Games.CortaSinFallar
             rules.ObjectSpawned += OnSpawned;
             rules.ObjectCut += OnCut;
             rules.ObjectLeft += OnLeft;
+            rules.Swung += OnSwung;
         }
 
         private void Unbind()
@@ -110,6 +114,7 @@ namespace MoviMente.Games.CortaSinFallar
                 rules.ObjectSpawned -= OnSpawned;
                 rules.ObjectCut -= OnCut;
                 rules.ObjectLeft -= OnLeft;
+                rules.Swung -= OnSwung;
             }
             foreach (GameObject view in views.Values) Destroy(view);
             views.Clear();
@@ -126,13 +131,10 @@ namespace MoviMente.Games.CortaSinFallar
             views.Add(target.Id, view);
         }
 
-        // Cada latigazo deja un tajo, corte o no algo: el niño ve que su gesto llegó.
-        private void OnGesture(GestureEvent gesture)
-        {
-            if (gesture.Slot != CortaSinFallarRules.PlayerSlot || gesture.Type != GestureType.Swing) return;
-            if (CoreSystems.Instance.Runner.Session?.State != GameState.Playing) return;
-            effects.Slash(slashCenter, slashWidth);
-        }
+        // Cada latigazo deja un tajo donde se apuntó, corte o no algo: el niño ve
+        // que su gesto llegó y dónde cayó. Va justo delante de las frutas.
+        private void OnSwung(float aimX) =>
+            effects.Slash(new Vector3(aimX * fieldHalfWidth, bandCenterY, -0.05f), CutWidth * 1.2f);
 
         // La fruta se parte en dos; lo prohibido se desvanece, sin explotar (RNF-05).
         private void OnCut(FlyingObject target)
@@ -195,7 +197,7 @@ namespace MoviMente.Games.CortaSinFallar
                 new Vector3(world.size.x / scale.x, world.size.y / scale.y, world.size.z / scale.z));
         }
 
-        private void CreateBlock(string objectName, Material material, Vector3 position, Vector3 scale)
+        private Transform CreateBlock(string objectName, Material material, Vector3 position, Vector3 scale)
         {
             GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
             cube.name = objectName;
@@ -204,6 +206,7 @@ namespace MoviMente.Games.CortaSinFallar
             cube.transform.localPosition = position;
             cube.transform.localScale = scale;
             cube.GetComponent<Renderer>().sharedMaterial = material;
+            return cube.transform;
         }
 
         private Material NewMaterial(Shader shader, Color color)

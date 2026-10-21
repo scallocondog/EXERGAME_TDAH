@@ -24,8 +24,20 @@ namespace MoviMente.Games.CortaSinFallar
         private const float ApexMaxY = 0.78f;
         private const float RouteOutsideX = 1.15f;
 
+        // Puntero: se apunta inclinando el celular a los lados y el swing corta
+        // solo lo que está debajo. Llega un poco más allá de donde pueden quedar
+        // las frutas, para que siempre se pueda apuntar a cualquiera.
+        public const float PointerReach = 0.9f;
+        // El latigazo mismo inclina el celular: se apunta con donde estaba el
+        // puntero un instante antes, no con donde quedó al sacudir.
+        public const float AimDelaySeconds = 0.15f;
+        // Suaviza el temblor del sensor (~50 ms), igual que la canasta de Atrapa.
+        private const float PointerFollowRate = 20f;
+        private const float PointerHistorySeconds = 0.5f;
+
         private readonly Random random;
         private readonly List<FlyingObject> objects = new List<FlyingObject>();
+        private readonly Queue<(float Time, float X)> pointerHistory = new Queue<(float Time, float X)>();
         private CortaTuning tuning = CortaTuning.Medium;
         private float nextLaunchAt;
         private float nextForbiddenAt;
@@ -40,8 +52,14 @@ namespace MoviMente.Games.CortaSinFallar
         public event Action<FlyingObject> ObjectCut;
         // Salió del campo sin que lo cortaran.
         public event Action<FlyingObject> ObjectLeft;
+        // Hubo un swing, haya cortado o no: X donde se apuntó.
+        public event Action<float> Swung;
 
         public IReadOnlyList<FlyingObject> Objects => objects;
+        // Campo normalizado, de -PointerReach a PointerReach.
+        public float PointerX { get; private set; }
+        // Distancia lateral máxima entre el puntero y lo que se corta.
+        public float CutHalfWidth => tuning.CutHalfWidth;
 
         public override void OnStart()
         {
@@ -54,6 +72,7 @@ namespace MoviMente.Games.CortaSinFallar
         public override void OnTick(float deltaSeconds)
         {
             float now = Context.ElapsedSeconds;
+            MovePointer(now, deltaSeconds);
             Move(now, deltaSeconds);
             while (now >= nextLaunchAt)
             {
@@ -72,10 +91,12 @@ namespace MoviMente.Games.CortaSinFallar
             if (gesture.Type != GestureType.Swing) return;
 
             float now = Context.ElapsedSeconds;
+            float aimX = AimAt(now);
+            Swung?.Invoke(aimX);
             for (int i = objects.Count - 1; i >= 0; i--)
             {
                 FlyingObject target = objects[i];
-                if (!IsCuttable(target, now)) continue;
+                if (!IsCuttable(target, now) || Math.Abs(target.Position.X - aimX) > tuning.CutHalfWidth) continue;
 
                 objects.RemoveAt(i);
                 if (target.Kind == FlyingKind.Valid)
@@ -95,6 +116,28 @@ namespace MoviMente.Games.CortaSinFallar
         public static bool IsCuttable(FlyingObject target, float now) => target.Kind == FlyingKind.Valid
             ? now >= target.WindowStart && now <= target.WindowEnd
             : target.Position.Y >= BandLow && target.Position.Y <= BandHigh;
+
+        private void MovePointer(float now, float deltaSeconds)
+        {
+            float tilt = Math.Max(-1f, Math.Min(1f, Context.GetTilt(PlayerSlot).X));
+            float follow = 1f - (float)Math.Exp(-PointerFollowRate * deltaSeconds);
+            PointerX += (tilt * PointerReach - PointerX) * follow;
+
+            pointerHistory.Enqueue((now, PointerX));
+            while (pointerHistory.Count > 1 && now - pointerHistory.Peek().Time > PointerHistorySeconds) pointerHistory.Dequeue();
+        }
+
+        // Última posición registrada al menos AimDelaySeconds antes del swing.
+        private float AimAt(float now)
+        {
+            float aim = pointerHistory.Count > 0 ? pointerHistory.Peek().X : PointerX;
+            foreach ((float time, float x) in pointerHistory)
+            {
+                if (time > now - AimDelaySeconds) break;
+                aim = x;
+            }
+            return aim;
+        }
 
         private void Move(float now, float deltaSeconds)
         {
