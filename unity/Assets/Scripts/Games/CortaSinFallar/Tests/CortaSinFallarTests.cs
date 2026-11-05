@@ -16,11 +16,13 @@ namespace MoviMente.Games.CortaSinFallar.Tests
         private List<TrialResult> trials;
         private List<FlyingObject> cut;
         private List<FlyingObject> left;
+        private float tiltX;
 
         private void Start(Difficulty difficulty = Difficulty.Medium, int seed = 7)
         {
             var definition = CortaSinFallarGame.CreateDefinition(() => new Random(seed), r => rules = r);
-            session = new GameSession(definition, difficulty, _ => TiltAxes.Neutral);
+            tiltX = 0f;
+            session = new GameSession(definition, difficulty, _ => new TiltAxes(tiltX, 0f));
             trials = new List<TrialResult>();
             cut = new List<FlyingObject>();
             left = new List<FlyingObject>();
@@ -53,6 +55,13 @@ namespace MoviMente.Games.CortaSinFallar.Tests
         {
             while (session.ElapsedSeconds < elapsed) session.Tick(Frame);
         }
+
+        // Inclina el celular lo justo para que el puntero quede en esa X.
+        private void AimAt(float fieldX) => tiltX = fieldX / CortaSinFallarRules.PointerReach;
+
+        // Dónde va a estar la fruta en un momento de la partida (física predictiva).
+        private static float FruitXAt(FlyingObject fruit, float elapsed) =>
+            fruit.Projectile.PositionAt(elapsed - fruit.SpawnedAt).X;
 
         [Test]
         public void SeRegistraEnElCatalogo_SoloConSwing()
@@ -91,6 +100,7 @@ namespace MoviMente.Games.CortaSinFallar.Tests
         {
             Start();
             FlyingObject fruit = WaitFor(FlyingKind.Valid);
+            AimAt(FruitXAt(fruit, fruit.WindowStart + 0.3f));
             RunUntil(fruit.WindowStart + 0.3f);
             int before = trials.Count;
 
@@ -150,7 +160,16 @@ namespace MoviMente.Games.CortaSinFallar.Tests
         {
             Start();
             FlyingObject forbidden = WaitFor(FlyingKind.Forbidden);
-            for (int i = 0; i < 2000 && !CortaSinFallarRules.IsCuttable(forbidden, session.ElapsedSeconds); i++) session.Tick(Frame);
+            // Se sigue a la piedra con el puntero hasta que lleva un rato dentro de la zona.
+            float cuttableSince = float.MaxValue;
+            for (int i = 0; i < 2000 && session.ElapsedSeconds - cuttableSince < 0.3f; i++)
+            {
+                AimAt(forbidden.Position.X);
+                session.Tick(Frame);
+                bool cuttable = CortaSinFallarRules.IsCuttable(forbidden, session.ElapsedSeconds);
+                if (!cuttable) cuttableSince = float.MaxValue;
+                else if (cuttableSince == float.MaxValue) cuttableSince = session.ElapsedSeconds;
+            }
             int before = trials.Count;
 
             Swing();
@@ -197,6 +216,98 @@ namespace MoviMente.Games.CortaSinFallar.Tests
             }
             Assert.That(CortaTuning.Hard.LaunchIntervalSeconds, Is.LessThan(CortaTuning.Easy.LaunchIntervalSeconds));
             Assert.That(CortaTuning.Hard.ForbiddenIntervalSeconds, Is.LessThan(CortaTuning.Easy.ForbiddenIntervalSeconds));
+        }
+
+        [Test]
+        public void ElPunteroSigueLaInclinacionYNoSaleDelCampo()
+        {
+            Start();
+            AimAt(0.5f);
+            Run(0.5f);
+            Assert.That(rules.PointerX, Is.EqualTo(0.5f).Within(0.01f));
+
+            tiltX = 3f;
+            Run(0.5f);
+            Assert.That(rules.PointerX, Is.EqualTo(CortaSinFallarRules.PointerReach).Within(0.01f));
+
+            tiltX = -3f;
+            Run(0.5f);
+            Assert.That(rules.PointerX, Is.EqualTo(-CortaSinFallarRules.PointerReach).Within(0.01f));
+        }
+
+        [Test]
+        public void SwingLejosDeLaFruta_NoLaCorta()
+        {
+            Start();
+            FlyingObject fruit = WaitFor(FlyingKind.Valid);
+            float swingAt = fruit.WindowStart + 0.3f;
+            float fruitX = FruitXAt(fruit, swingAt);
+            AimAt(fruitX > 0f ? fruitX - 0.6f : fruitX + 0.6f);
+            RunUntil(swingAt);
+            int before = trials.Count;
+
+            Swing();
+
+            Assert.That(rules.Objects, Has.Member(fruit));
+            Assert.That(trials.Skip(before).Any(t => t.Outcome == TrialOutcome.Hit), Is.False);
+        }
+
+        [Test]
+        public void ApuntaConDondeEstabaElPunteroAntesDelLatigazo()
+        {
+            Start();
+            FlyingObject fruit = WaitFor(FlyingKind.Valid);
+            float swingAt = fruit.WindowStart + 0.3f;
+            AimAt(FruitXAt(fruit, swingAt));
+            RunUntil(swingAt);
+            float aimedX = rules.PointerX;
+            float? reported = null;
+            rules.Swung += x => reported = x;
+
+            // El latigazo inclina el celular y el puntero se va lejos justo antes del swing.
+            AimAt(aimedX > 0f ? -CortaSinFallarRules.PointerReach : CortaSinFallarRules.PointerReach);
+            session.Tick(Frame);
+            session.Tick(Frame);
+            Assert.That(Math.Abs(rules.PointerX - aimedX), Is.GreaterThan(0.3f), "el puntero se movió");
+
+            Swing();
+
+            Assert.That(cut, Has.Member(fruit));
+            Assert.That(reported, Is.EqualTo(aimedX).Within(0.02f));
+        }
+
+        [Test]
+        public void ConFrutaYPiedraEnLaZona_ElPunteroElige()
+        {
+            Start(Difficulty.Hard, seed: 3);
+            for (int i = 0; i < 60 * 240; i++)
+            {
+                session.Tick(Frame);
+                float now = session.ElapsedSeconds;
+                FlyingObject fruit = rules.Objects.FirstOrDefault(o =>
+                    o.Kind == FlyingKind.Valid && now >= o.WindowStart && o.WindowEnd - now > 0.4f);
+                FlyingObject stone = rules.Objects.FirstOrDefault(o =>
+                    o.Kind == FlyingKind.Forbidden && CortaSinFallarRules.IsCuttable(o, now));
+                if (fruit == null || stone == null) continue;
+
+                float swingAt = now + 0.3f;
+                float fruitX = FruitXAt(fruit, swingAt);
+                if (Math.Abs(fruitX - stone.Position.X) < 0.8f) continue;
+
+                AimAt(fruitX);
+                RunUntil(swingAt);
+                if (!CortaSinFallarRules.IsCuttable(stone, session.ElapsedSeconds) || !rules.Objects.Contains(fruit)) continue;
+                int before = trials.Count;
+
+                Swing();
+
+                List<TrialResult> reported = trials.Skip(before).ToList();
+                Assert.That(reported.Count(t => t.Outcome == TrialOutcome.Hit), Is.EqualTo(1));
+                Assert.That(reported.Any(t => t.Outcome == TrialOutcome.Error), Is.False);
+                Assert.That(rules.Objects, Has.Member(stone));
+                return;
+            }
+            Assert.Fail("no hubo una fruta y una piedra a la vez en la zona");
         }
 
         [Test]
