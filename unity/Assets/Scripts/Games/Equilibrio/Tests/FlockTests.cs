@@ -68,6 +68,19 @@ namespace MoviMente.Games.Equilibrio.Tests
             Assert.That(flock.Boids.Max(b => b.Velocity.Length), Is.LessThan(0.2f), "al llegar se queda casi quieta");
         }
 
+        // Juntarse y separarse no pueden frenar a la bandada entera: si frenaran,
+        // llegaría tarde a los aros aunque el jugador guíe bien.
+        [Test]
+        public void LejosDeLaGuia_LaBandadaNadaCasiAVelocidadMaxima()
+        {
+            Flock flock = Flock.Spawn(10, new Vec2(-3f, 0f), 0.15f, new Random(3));
+
+            Run(flock, new Vec2(3f, 0f), 1.5f);
+
+            float average = flock.Boids.Average(b => b.Velocity.X);
+            Assert.That(average, Is.GreaterThan(flock.Settings.MaxSpeed * 0.85f));
+        }
+
         [Test]
         public void ConSeparacion_LosPecesNoSeAmontonanSobreLaGuia()
         {
