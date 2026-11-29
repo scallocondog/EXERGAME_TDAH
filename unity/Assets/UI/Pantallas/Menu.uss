@@ -1,0 +1,248 @@
+/* RF-08, RF-09: pantallas 2 y 3 del menú, en px de 1920 × 1080 (docs/ux/sistema-visual.md §6).
+   Usa los tokens de Tema.uss y las piezas de Partida.uss (sala, logo, píldoras, íconos).
+   USS no tiene box-shadow ni gap: el halo del foco es el contenedor .envoltura y los
+   espacios son márgenes. */
+
+/* --- Barra de arriba: el juego (o el logo) a la izquierda, el mando a la derecha --- */
+.pildora--mando {
+    position: absolute;
+    right: 96px;
+    top: 58px;
+}
+
+.numero-mando {
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
+    background-color: var(--pad1);
+    color: var(--pad1-tinta);
+    font-size: 30px;
+    -unity-text-align: middle-center;
+}
+
+.pildora .numero-mando {
+    margin-left: 0;
+    font-size: 30px;
+}
+
+.titulo--arriba {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 170px;
+    -unity-text-align: upper-center;
+}
+
+/* --- Tarjetas: el foco va en la envoltura (halo) y en la tarjeta (borde y fondo) --- */
+.envoltura {
+    padding: 14px;
+    border-radius: 58px;
+    transition-property: scale, background-color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.envoltura.foco {
+    background-color: var(--foco-halo);
+    scale: 1.07 1.07;
+}
+
+.tarjeta {
+    border-width: 4px;
+    border-bottom-width: 10px;
+    border-color: var(--tarjeta-borde);
+    border-bottom-color: var(--tarjeta-sombra);
+    border-radius: 44px;
+    background-color: var(--tarjeta);
+}
+
+.foco > .tarjeta {
+    border-width: 8px;
+    border-bottom-width: 14px;
+    border-color: var(--foco);
+    border-bottom-color: var(--foco-sombra);
+    background-color: var(--tarjeta-foco);
+}
+
+.tarjeta__icono {
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.tarjeta__nombre {
+    font-size: 44px;
+}
+
+/* Como el "Start" de Wii U: solo en la tarjeta con foco */
+.jugar {
+    display: none;
+    height: 64px;
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-start;
+    padding-left: 12px;
+    padding-right: 28px;
+    border-radius: 32px;
+    background-color: var(--pad1);
+}
+
+.foco .jugar {
+    display: flex;
+}
+
+.jugar .unity-label {
+    margin-left: 12px;
+    font-size: 36px;
+    color: var(--pad1-tinta);
+}
+
+.jugar .icono {
+    -unity-background-image-tint-color: var(--pad1-tinta);
+}
+
+/* Lo que todavía no se puede elegir: apagado, sin foco (RF-12 y las dificultades cerradas, RF-17) */
+.pronto__etiqueta {
+    display: none;
+    align-self: flex-start;
+    margin-top: 18px;
+    padding-left: 24px;
+    padding-right: 24px;
+    height: 56px;
+    border-radius: 28px;
+    background-color: var(--tarjeta-borde);
+    font-size: 32px;
+    -unity-text-align: middle-center;
+}
+
+.pronto {
+    opacity: 0.45;
+}
+
+.pronto .pronto__etiqueta {
+    display: flex;
+}
+
+.bloqueada {
+    opacity: 0.35;
+}
+
+/* --- 2 · Elegir juego: 2 × 2 tarjetas de 720 × 280 --- */
+.grilla-juegos {
+    position: absolute;
+    left: 202px;
+    top: 286px;
+}
+
+.fila-juegos {
+    flex-direction: row;
+    margin-bottom: 12px;
+}
+
+.envoltura--derecha {
+    margin-left: 20px;
+}
+
+.tarjeta--juego {
+    width: 720px;
+    height: 280px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 24px;
+    padding-right: 40px;
+}
+
+.tarjeta--juego .tarjeta__icono {
+    width: 224px;
+    height: 224px;
+    margin-right: 36px;
+}
+
+.tarjeta__cuerpo {
+    flex-shrink: 1;
+}
+
+.tarjeta--juego .jugar {
+    margin-top: 18px;
+}
+
+.juego--atrapa-lo-correcto .tarjeta__icono { background-image: url("../Iconos/JuegoAtrapa.svg"); }
+.juego--sigue-la-secuencia .tarjeta__icono { background-image: url("../Iconos/JuegoSecuencia.svg"); }
+.juego--corta-sin-fallar .tarjeta__icono { background-image: url("../Iconos/JuegoCorta.svg"); }
+.juego--equilibrio .tarjeta__icono { background-image: url("../Iconos/JuegoEquilibrio.svg"); }
+
+/* La píldora del juego elegido en Dificultad (Partida.uss solo trae Atrapa y Corta) */
+.juego--equilibrio .icono-juego { background-image: url("../Iconos/JuegoEquilibrio.svg"); }
+.juego--sigue-la-secuencia .icono-juego { background-image: url("../Iconos/JuegoSecuencia.svg"); }
+
+/* --- 3 · Dificultad: tres tarjetas de 480 × 540; la velocidad se lee por flechas y color --- */
+.grilla-niveles {
+    position: absolute;
+    left: 162px;
+    top: 286px;
+    flex-direction: row;
+}
+
+.envoltura--nivel {
+    margin-left: 36px;
+}
+
+.tarjeta--nivel {
+    width: 480px;
+    height: 540px;
+    align-items: center;
+    justify-content: center;
+}
+
+.tarjeta--nivel .tarjeta__icono {
+    width: 288px;
+    height: 288px;
+}
+
+.tarjeta--nivel .tarjeta__nombre {
+    margin-top: 28px;
+    font-size: 52px;
+}
+
+.tarjeta--nivel .jugar {
+    margin-top: 20px;
+    align-self: center;
+}
+
+.nivel--facil .tarjeta__icono { background-image: url("../Iconos/DificultadFacil.svg"); }
+.nivel--medio .tarjeta__icono { background-image: url("../Iconos/DificultadMedio.svg"); }
+.nivel--dificil .tarjeta__icono { background-image: url("../Iconos/DificultadDificil.svg"); }
+
+/* --- Barra de abajo: cómo se usa el mando en los menús --- */
+.pista {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 150px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 36px;
+    border-top-width: 4px;
+    border-color: var(--barra-borde);
+    background-color: var(--barra);
+}
+
+.pista .unity-label {
+    margin-left: 18px;
+    font-size: 36px;
+    -unity-font-definition: url("../Fuentes/Nunito-Bold.ttf");
+}
+
+.pista .pista__punto {
+    margin-left: 24px;
+    margin-right: 6px;
+    color: var(--texto-suave);
+}
+
+.icono--pista-menu {
+    width: 48px;
+    height: 48px;
+}
+
+.icono--pausa { background-image: url("../Iconos/UiPausa.svg"); }

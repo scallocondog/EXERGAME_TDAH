@@ -1,0 +1,153 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <!-- RF-01, RF-08, RF-09, CU-04, CU-05: menú de la TV — sala, elegir juego y dificultad.
+         Diseño "MoviMente TV" (docs/ux/sistema-visual.md §6, pantallas 1 a 3); maqueta en docs/ux/maqueta/. -->
+    <Style src="Tema.uss" />
+    <Style src="Partida.uss" />
+    <Style src="Menu.uss" />
+    <ui:VisualElement name="raiz" class="raiz" picking-mode="Ignore">
+
+        <!-- 1 · Sala: todavía falta el Mando 1 (RF-01) -->
+        <ui:VisualElement name="sala" class="pantalla fondo" picking-mode="Ignore">
+            <ui:VisualElement class="logo">
+                <ui:Label text="Movi" />
+                <ui:Label class="logo__mente" text="Mente" />
+            </ui:VisualElement>
+            <ui:VisualElement class="sombra qr-sombra">
+                <ui:VisualElement class="qr-tarjeta">
+                    <ui:VisualElement name="qr" class="qr" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="sala__titulo">
+                <ui:Label class="titulo" text="Conecta tu celular" />
+                <ui:VisualElement class="redondo">
+                    <ui:VisualElement class="icono icono--audio" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="codigo" class="codigo">
+                <ui:VisualElement class="sombra tecla-sombra"><ui:Label class="tecla" text="–" /></ui:VisualElement>
+                <ui:VisualElement class="sombra tecla-sombra"><ui:Label class="tecla" text="–" /></ui:VisualElement>
+                <ui:VisualElement class="sombra tecla-sombra"><ui:Label class="tecla" text="–" /></ui:VisualElement>
+                <ui:VisualElement class="sombra tecla-sombra"><ui:Label class="tecla" text="–" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label class="sala__apoyo apoyo" text="Escanea el código con la cámara" />
+            <ui:VisualElement class="chip-mando">
+                <ui:VisualElement class="chip-mando__pozo">
+                    <ui:VisualElement class="icono icono--celular icono--suave" />
+                </ui:VisualElement>
+                <ui:Label class="chip-mando__texto" text="Esperando mando…" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 2 · Elegir juego (RF-09): cuatro tarjetas; la que todavía no existe se ve, sin foco -->
+        <ui:VisualElement name="juegos" class="pantalla fondo" picking-mode="Ignore">
+            <ui:VisualElement class="logo">
+                <ui:Label text="Movi" />
+                <ui:Label class="logo__mente" text="Mente" />
+            </ui:VisualElement>
+            <ui:VisualElement class="pildora pildora--mando">
+                <ui:Label class="numero-mando" text="1" />
+                <ui:Label text="Mando 1" />
+            </ui:VisualElement>
+            <ui:Label class="titulo titulo--arriba" text="Elige un juego" />
+            <ui:VisualElement class="grilla-juegos">
+                <ui:VisualElement class="fila-juegos">
+                    <ui:VisualElement name="juego-atrapa-lo-correcto" class="envoltura juego--atrapa-lo-correcto">
+                        <ui:VisualElement class="tarjeta tarjeta--juego">
+                            <ui:VisualElement class="tarjeta__icono" />
+                            <ui:VisualElement class="tarjeta__cuerpo">
+                                <ui:Label class="tarjeta__nombre" text="Atrapa lo correcto" />
+                                <ui:VisualElement class="jugar"><ui:VisualElement class="icono icono--boton" /><ui:Label text="¡Jugar!" /></ui:VisualElement>
+                                <ui:Label class="pronto__etiqueta" text="Pronto" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="juego-sigue-la-secuencia" class="envoltura envoltura--derecha juego--sigue-la-secuencia">
+                        <ui:VisualElement class="tarjeta tarjeta--juego">
+                            <ui:VisualElement class="tarjeta__icono" />
+                            <ui:VisualElement class="tarjeta__cuerpo">
+                                <ui:Label class="tarjeta__nombre" text="Sigue la secuencia" />
+                                <ui:VisualElement class="jugar"><ui:VisualElement class="icono icono--boton" /><ui:Label text="¡Jugar!" /></ui:VisualElement>
+                                <ui:Label class="pronto__etiqueta" text="Pronto" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="fila-juegos">
+                    <ui:VisualElement name="juego-corta-sin-fallar" class="envoltura juego--corta-sin-fallar">
+                        <ui:VisualElement class="tarjeta tarjeta--juego">
+                            <ui:VisualElement class="tarjeta__icono" />
+                            <ui:VisualElement class="tarjeta__cuerpo">
+                                <ui:Label class="tarjeta__nombre" text="Corta sin fallar" />
+                                <ui:VisualElement class="jugar"><ui:VisualElement class="icono icono--boton" /><ui:Label text="¡Jugar!" /></ui:VisualElement>
+                                <ui:Label class="pronto__etiqueta" text="Pronto" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="juego-equilibrio" class="envoltura envoltura--derecha juego--equilibrio">
+                        <ui:VisualElement class="tarjeta tarjeta--juego">
+                            <ui:VisualElement class="tarjeta__icono" />
+                            <ui:VisualElement class="tarjeta__cuerpo">
+                                <ui:Label class="tarjeta__nombre" text="Equilibrio" />
+                                <ui:VisualElement class="jugar"><ui:VisualElement class="icono icono--boton" /><ui:Label text="¡Jugar!" /></ui:VisualElement>
+                                <ui:Label class="pronto__etiqueta" text="Pronto" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="pista">
+                <ui:VisualElement class="icono icono--inclinar icono--pista-menu" />
+                <ui:Label text="Inclina para elegir" />
+                <ui:Label class="pista__punto" text="·" />
+                <ui:VisualElement class="icono icono--boton icono--pista-menu" />
+                <ui:Label text="Botón para entrar" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 3 · Dificultad (RF-09, RF-17): la velocidad se lee sin texto; las cerradas se ven apagadas -->
+        <ui:VisualElement name="dificultad" class="pantalla fondo" picking-mode="Ignore">
+            <ui:VisualElement class="pildora pildora--juego pildora--esquina">
+                <ui:VisualElement class="icono-juego" />
+                <ui:Label class="nombre-juego" text="Atrapa lo correcto" />
+            </ui:VisualElement>
+            <ui:VisualElement class="pildora pildora--mando">
+                <ui:Label class="numero-mando" text="1" />
+                <ui:Label text="Mando 1" />
+            </ui:VisualElement>
+            <ui:Label class="titulo titulo--arriba" text="¿Qué tan rápido?" />
+            <ui:VisualElement class="grilla-niveles">
+                <ui:VisualElement name="nivel-facil" class="envoltura nivel--facil">
+                    <ui:VisualElement class="tarjeta tarjeta--nivel">
+                        <ui:VisualElement class="tarjeta__icono" />
+                        <ui:Label class="tarjeta__nombre" text="Fácil" />
+                        <ui:VisualElement class="jugar"><ui:VisualElement class="icono icono--boton" /><ui:Label text="¡Jugar!" /></ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="nivel-medio" class="envoltura envoltura--nivel nivel--medio">
+                    <ui:VisualElement class="tarjeta tarjeta--nivel">
+                        <ui:VisualElement class="tarjeta__icono" />
+                        <ui:Label class="tarjeta__nombre" text="Medio" />
+                        <ui:VisualElement class="jugar"><ui:VisualElement class="icono icono--boton" /><ui:Label text="¡Jugar!" /></ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="nivel-dificil" class="envoltura envoltura--nivel nivel--dificil">
+                    <ui:VisualElement class="tarjeta tarjeta--nivel">
+                        <ui:VisualElement class="tarjeta__icono" />
+                        <ui:Label class="tarjeta__nombre" text="Difícil" />
+                        <ui:VisualElement class="jugar"><ui:VisualElement class="icono icono--boton" /><ui:Label text="¡Jugar!" /></ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="pista">
+                <ui:VisualElement class="icono icono--inclinar icono--pista-menu" />
+                <ui:Label text="Inclina para elegir" />
+                <ui:Label class="pista__punto" text="·" />
+                <ui:VisualElement class="icono icono--boton icono--pista-menu" />
+                <ui:Label text="Botón para entrar" />
+                <ui:Label class="pista__punto" text="·" />
+                <ui:VisualElement class="icono icono--pausa icono--pista-menu" />
+                <ui:Label text="Pausa para volver" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

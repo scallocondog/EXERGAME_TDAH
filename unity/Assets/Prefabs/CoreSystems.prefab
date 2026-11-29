@@ -170,6 +170,7 @@ GameObject:
   - component: {fileID: 2837000592583974675}
   - component: {fileID: 2970657819174409068}
   - component: {fileID: 4776272837749770058}
+  - component: {fileID: 6689532557694047557}
   m_Layer: 0
   m_Name: Pantallas de la partida
   m_TagString: Untagged
@@ -228,3 +229,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MoviMente.UI::MoviMente.UI.SessionScreensView
   lightTheme: 0
+--- !u!114 &6689532557694047557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6214813738702837401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7a83b2c4b3303247949bd4ae464f898, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MoviMente.UI::MoviMente.UI.GameMenuReturn
