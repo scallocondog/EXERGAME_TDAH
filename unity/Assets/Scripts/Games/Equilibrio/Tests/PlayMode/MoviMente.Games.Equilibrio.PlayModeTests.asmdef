@@ -1,0 +1,26 @@
+{
+    "name": "MoviMente.Games.Equilibrio.PlayModeTests",
+    "rootNamespace": "MoviMente.Games.Equilibrio.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "MoviMente.Gestures",
+        "MoviMente.Games.Core",
+        "MoviMente.Games.Unity",
+        "MoviMente.Games.Equilibrio",
+        "MoviMente.Games.Equilibrio.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
