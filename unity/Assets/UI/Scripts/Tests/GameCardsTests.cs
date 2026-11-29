@@ -24,6 +24,15 @@ namespace MoviMente.UI.Tests
         }
 
         [Test]
+        public void Equilibrio_SeMuestraInclinando()
+        {
+            GameCard card = GameCards.For("equilibrio");
+            Assert.That(card.Name, Is.EqualTo("Equilibrio"));
+            Assert.That(card.Instruction, Is.EqualTo("Inclina despacio para guiar a los peces"));
+            Assert.That(card.Demo, Is.EqualTo(GestureDemo.Tilt));
+        }
+
+        [Test]
         public void UnMinijuegoNuevo_SeVeAunqueNoTengaFicha()
         {
             GameCard card = GameCards.For("juego-nuevo");
