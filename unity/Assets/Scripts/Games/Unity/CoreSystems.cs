@@ -1,7 +1,9 @@
-// RF-01, RF-07: la conexión, la sala y la partida sobreviven a los cambios de escena
+// RF-01, RF-07, RF-09: la conexión, la sala y la partida sobreviven a los cambios de escena
+using System.Collections.Generic;
 using MoviMente.Gestures;
 using MoviMente.Net;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace MoviMente.Games
 {
@@ -15,12 +17,39 @@ namespace MoviMente.Games
         [SerializeField] private RoomQrLoader qr;
         [SerializeField] private GameRunner runner;
 
+        // RF-09: lo elegido en el menú tiene que llegar a la escena del minijuego, y
+        // esto es lo único que sobrevive al cambio de escena.
+        private readonly Dictionary<string, Difficulty> lastDifficulty = new Dictionary<string, Difficulty>();
+        private Difficulty? requestedDifficulty;
+
         public static CoreSystems Instance { get; private set; }
 
         public ServerConnection Connection => connection;
         public PadInputHub PadInput => input;
         public RoomQrLoader Qr => qr;
         public GameRunner Runner => runner;
+
+        public void Launch(GameLaunch launch)
+        {
+            lastDifficulty[launch.GameId] = launch.Difficulty;
+            requestedDifficulty = launch.Difficulty;
+            SceneManager.LoadScene(launch.SceneName);
+        }
+
+        // La escena del minijuego la toma al empezar. Abierta sola desde el editor,
+        // nadie la pidió y se usa la de su Inspector.
+        public Difficulty TakeRequestedDifficulty(Difficulty fallback)
+        {
+            Difficulty difficulty = requestedDifficulty ?? fallback;
+            requestedDifficulty = null;
+            return difficulty;
+        }
+
+        public Difficulty? LastDifficulty(string gameId) =>
+            lastDifficulty.TryGetValue(gameId, out Difficulty difficulty) ? difficulty : (Difficulty?)null;
+
+        // "Salir" y "Elegir otro juego" (RF-19, RF-16).
+        public void ShowMenu() => SceneManager.LoadScene(MinigameRegistry.MenuSceneName);
 
         private void Awake()
         {

@@ -60,6 +60,7 @@ namespace MoviMente.Games.Equilibrio
             guide = CreateShape(PrimitiveType.Sphere, "Guía", NewMaterial(lit, guideColor), transform,
                 ToWorld(new Vec2(0f, EquilibrioRules.FlockLineY), GuideDepth), Vector3.one * 0.3f).transform;
 
+            difficulty = CoreSystems.Instance.TakeRequestedDifficulty(difficulty);
             CoreSystems.Instance.Runner.Begin(EquilibrioGame.CreateDefinition(onRulesCreated: Bind), difficulty,
                 EquilibrioRules.PlayerSlot);
         }

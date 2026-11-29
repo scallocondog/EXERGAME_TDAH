@@ -57,6 +57,7 @@ namespace MoviMente.Games.AtrapaLoCorrecto
             CreateFloor();
             CreateTargetPanel();
             basket = CreateBasket();
+            difficulty = CoreSystems.Instance.TakeRequestedDifficulty(difficulty);
             GameRunner runner = CoreSystems.Instance.Runner;
             runner.Begin(AtrapaLoCorrectoGame.CreateDefinition(onRulesCreated: Bind), difficulty, AtrapaLoCorrectoRules.PlayerSlot);
         }
