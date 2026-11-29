@@ -19,8 +19,13 @@ namespace MoviMente.Games.Equilibrio
         // Inclinar del todo lleva la guía hasta aquí.
         public const float LeaderReach = 0.85f;
         public const float PassRatio = 0.6f;
-        // Los aros quedan donde la guía los alcanza con margen.
-        public const float GateLimitX = 0.7f;
+        // El camino tiene tres carriles (izquierda, centro, derecha) y cambia de carril
+        // en cada aro. Están tan separados que la bandada quieta en un lugar no pasa
+        // por dos carriles a la vez: con el celular quieto, derecho o inclinado, se
+        // acierta como mucho un tercio de los aros y no alcanza para dos estrellas.
+        public const float LaneX = 0.62f;
+        public const float LaneJitter = 0.04f;
+        public const float GateLimitX = LaneX + LaneJitter;
         // Zona en la que nadan los peces.
         public static readonly Vec2 BoundsMin = new Vec2(-0.95f, FlockLineY - 0.16f);
         public static readonly Vec2 BoundsMax = new Vec2(0.95f, FlockLineY + 0.16f);
@@ -38,7 +43,8 @@ namespace MoviMente.Games.Equilibrio
         private EquilibrioTuning tuning = EquilibrioTuning.Medium;
         private float smoothedTilt;
         private float nextGateAt;
-        private float lastGateX;
+        // -1 izquierda, 0 centro, 1 derecha.
+        private int lane;
         private int nextId;
 
         public EquilibrioRules(Random random)
@@ -64,6 +70,7 @@ namespace MoviMente.Games.Equilibrio
         {
             tuning = EquilibrioTuning.For(Context.Difficulty);
             nextGateAt = Context.ElapsedSeconds + FirstGateDelaySeconds;
+            lane = random.Next(3) - 1;
         }
 
         public override void OnTick(float deltaSeconds)
@@ -124,16 +131,15 @@ namespace MoviMente.Games.Equilibrio
             }
         }
 
-        // El camino serpentea: cada aro se corre a un lado respecto del anterior,
-        // y si se saldría del campo va hacia el otro.
+        // Cada aro va a uno de los otros dos carriles, al azar: siempre hay que mover la bandada.
         private void SpawnGate(float at)
         {
-            float shift = tuning.MinShift + (float)random.NextDouble() * (tuning.MaxShift - tuning.MinShift);
-            if (random.Next(2) == 0) shift = -shift;
-            float x = lastGateX + shift;
-            if (Math.Abs(x) > GateLimitX) x = lastGateX - shift;
-            x = Math.Max(-GateLimitX, Math.Min(GateLimitX, x));
-            lastGateX = x;
+            if (nextId > 0)
+            {
+                int index = lane + 1;
+                lane = (index + 1 + random.Next(2)) % 3 - 1;
+            }
+            float x = lane * LaneX + ((float)random.NextDouble() * 2f - 1f) * LaneJitter;
 
             var gate = new Gate(nextId++, x, tuning.GateHalfWidth, at, GateSpawnY);
             gates.Add(gate);

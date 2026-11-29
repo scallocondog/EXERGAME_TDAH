@@ -184,8 +184,9 @@ Escena `Scenes/Game_AtrapaLoCorrecto` → objeto **Atrapa** → componente
 
 Nivel: **Equilibrio (RF-14)**, en las tres dificultades. El jugador inclina el
 celular y mueve una **guía**; una bandada de 10 peces la sigue con flocking.
-Por el camino bajan **aros**: si al menos el 60 % de los peces cruza dentro del
-aro es acierto; si no, omisión. Inclinar de golpe **asusta** a los peces y la
+Por un camino de **tres carriles** (izquierda, centro, derecha) bajan **aros**,
+cada uno en un carril distinto del anterior: si al menos el 60 % de los peces
+cruza dentro del aro es acierto; si no, omisión. Inclinar de golpe **asusta** a los peces y la
 bandada se abre; con calma se vuelve a juntar sola. Mide autorregulación y
 control motor: gana el que guía con el celular estable.
 
@@ -197,17 +198,23 @@ Pruebas: [`Equilibrio/Tests/`](../unity/Assets/Scripts/Games/Equilibrio/Tests/)
 ## Cómo funciona (boids de Reynolds)
 
 Ningún pez sabe dónde está la bandada: cada uno mira solo a sus vecinos (radio
-0,35) y suma cuatro fuerzas de *steering* (velocidad deseada − velocidad
-actual, por `Responsiveness` y con tope `MaxForce`):
+0,35) y suma cuatro fuerzas, cada una con tope `MaxForce`. Las de *steering*
+son (velocidad deseada − velocidad actual) por `Responsiveness`:
 
 1. **Separación:** se aparta de los que están a menos de 0,11, más fuerte cuanto
    más se metieron en ese radio (desde cero en el borde: si el empuje saltara
-   de golpe, la bandada temblaría al quedarse quieta). Evita que se amontonen.
+   de golpe, la bandada temblaría al quedarse quieta). Es un empuje puro: no
+   resta la velocidad del pez, así apartarse no lo frena. Evita que se amontonen.
 2. **Alineación:** iguala la velocidad media de los vecinos. Hace que naden
    hacia el mismo lado.
-3. **Cohesión:** va hacia el centro de los vecinos. Mantiene el grupo.
+3. **Cohesión:** va hacia el centro de los vecinos *moviéndose con ellos*: la
+   velocidad deseada es la media de los vecinos más un tirón hacia su centro.
+   Mantiene el grupo. Con la cohesión clásica (deseada = ir al centro), cada pez
+   frenaba al grupo entero y la bandada llegaba a los aros a la mitad de la
+   velocidad; las pruebas en difícil lo detectaron.
 4. **Seguimiento de la guía:** *seek* con frenado (*arrive*): a toda velocidad
-   lejos de la guía y cada vez más lento al llegar.
+   lejos de la guía y cada vez más lento al llegar. Es lo único que frena a la
+   bandada: por eso se queda quieta junto a la guía.
 
 Las fuerzas de todos los peces se calculan con las posiciones del mismo cuadro
 y recién después se mueven, así el orden de los peces no cambia el resultado.
@@ -233,7 +240,7 @@ haga nada: el error se corrige, no se castiga (RNF-05).
 | Lo brusco se mide con la inclinación, no con el gesto de sacudir | Sacudir se confunde con el swing (docs/gestos.md); así el minijuego no usa gestos discretos, como Atrapa lo correcto. |
 | Aros que bajan por un camino que serpentea | Las métricas (RF-15) necesitan ensayos: cada aro es uno, con acierto u omisión y tiempo de reacción. |
 | Sin errores de comisión | No hay nada "prohibido": no pasar por un aro es una omisión. |
-| Cada aro se corre al menos `MinShift` del anterior | Siempre hay que mover la bandada; nunca se gana quedándose quieto. |
+| Tres carriles separados 0,62 y cambio de carril en cada aro | Con el celular quieto (derecho, inclinado o apoyado en la mesa) la bandada pasa como mucho por un carril: un tercio de aciertos, una estrella. Dos estrellas desbloquean la dificultad siguiente, así que nunca se desbloquea sin guiar. Los carriles están tan separados que ninguna posición fija pasa por dos a la vez. |
 | La guía sigue la posición de la inclinación, no su velocidad | Igual que la canasta: mantener el celular inclinado deja la bandada quieta en ese lugar. |
 | Azar con semilla (`System.Random`) y física sin Unity | La misma semilla da la misma partida y todo se prueba sin abrir la escena. |
 
@@ -241,10 +248,10 @@ haga nada: el error se corrige, no se castiga (RNF-05).
 
 | Dónde | Parámetro | Valor |
 | --- | --- | --- |
-| `EquilibrioTuning` | `GateHalfWidth` (fácil / medio / difícil) | 0,32 / 0,26 / 0,21 |
+| `EquilibrioTuning` | `GateHalfWidth` (fácil / medio / difícil) | 0,30 / 0,25 / 0,20 |
 | `EquilibrioTuning` | `GateIntervalSeconds` | 3,2 / 2,6 / 2,1 |
 | `EquilibrioTuning` | `GateTravelSeconds` | 4,0 / 3,4 / 2,8 |
-| `EquilibrioTuning` | `MinShift` – `MaxShift` | 0,15–0,50 / 0,25–0,70 / 0,35–0,90 |
+| `EquilibrioRules` | `LaneX`, `LaneJitter` | 0,62, ±0,04 |
 | `EquilibrioTuning` | `CalmTiltRate` | 3,0 / 2,4 / 1,8 |
 | `EquilibrioRules` | Peces, `PassRatio` | 10, 60 % |
 | `FlockSettings` | `MaxSpeed`, `MaxForce`, `Responsiveness` | 1,6, 5, 4 |
@@ -264,7 +271,9 @@ haga nada: el error se corrige, no se castiga (RNF-05).
 - Dejar la bandada lejos del aro es omisión, nunca error.
 - Inclinar de un lado al otro baja la calma y abre la bandada; un barrido lento
   no asusta y la calma vuelve sola.
-- El camino no sale del campo y cada aro se corre respecto del anterior.
+- El camino usa los tres carriles y cambia de carril en cada aro.
+- Con el celular quieto (derecho, en un carril o entre dos) no se llega a dos
+  estrellas, en las tres dificultades y con cinco semillas.
 - En pausa no se mueve nada y la misma semilla da la misma partida.
 
 ## Cómo verlo en Unity

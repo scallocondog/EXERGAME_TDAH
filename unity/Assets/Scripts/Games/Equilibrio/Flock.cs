@@ -129,9 +129,8 @@ namespace MoviMente.Games.Equilibrio
                 Vec2 direction = distance > 1e-6f ? offset / distance : new Vec2(index < j ? -1f : 1f, 0f);
                 away += direction * (1f - distance / radius);
             }
-            // Sin nadie demasiado cerca no hay fuerza (si no, frenaría al pez).
             if (away.Length < 1e-6f) return Vec2.Zero;
-            return SteerTowards(boid, away.Normalized * (settings.MaxSpeed * Math.Min(1f, away.Length)));
+            return Push(away.Normalized * (settings.MaxSpeed * Math.Min(1f, away.Length)));
         }
 
         // Igualar la velocidad media de los vecinos (velocity matching de Reynolds).
@@ -149,19 +148,26 @@ namespace MoviMente.Games.Equilibrio
             return count == 0 ? Vec2.Zero : SteerTowards(boid, sum / count);
         }
 
-        // Ir hacia el centro de los vecinos.
+        // Ir hacia el centro de los vecinos, moviéndose con ellos: la velocidad deseada
+        // es la del grupo más un tirón hacia su centro. Así juntarse no frena a la
+        // bandada cuando nada hacia la guía.
         private Vec2 Cohesion(int index)
         {
             Boid boid = boids[index];
-            Vec2 sum = Vec2.Zero;
+            Vec2 positions = Vec2.Zero;
+            Vec2 velocities = Vec2.Zero;
             int count = 0;
             for (int j = 0; j < boids.Count; j++)
             {
                 if (j == index || boid.Position.DistanceTo(boids[j].Position) >= settings.NeighborRadius) continue;
-                sum += boids[j].Position;
+                positions += boids[j].Position;
+                velocities += boids[j].Velocity;
                 count++;
             }
-            return count == 0 ? Vec2.Zero : Arrive(boid, sum / count, settings.NeighborRadius);
+            if (count == 0) return Vec2.Zero;
+            Vec2 toCenter = positions / count - boid.Position;
+            Vec2 desired = velocities / count + toCenter * (settings.MaxSpeed / settings.NeighborRadius);
+            return SteerTowards(boid, desired.ClampLength(settings.MaxSpeed));
         }
 
         // Seek con frenado: a toda velocidad lejos del objetivo, cada vez más lento al llegar.
@@ -181,11 +187,15 @@ namespace MoviMente.Games.Equilibrio
             float y = p.Y < min.Y ? min.Y - p.Y : p.Y > max.Y ? max.Y - p.Y : 0f;
             var back = new Vec2(x, y);
             if (back.Length < 1e-6f) return Vec2.Zero;
-            return SteerTowards(boid, back.Normalized * (settings.MaxSpeed * Math.Min(1f, back.Length / 0.1f)));
+            return Push(back.Normalized * (settings.MaxSpeed * Math.Min(1f, back.Length / 0.1f)));
         }
 
         // Steering de Reynolds: fuerza = velocidad deseada − velocidad actual, con tope.
         private Vec2 SteerTowards(Boid boid, Vec2 desiredVelocity) =>
             ((desiredVelocity - boid.Velocity) * settings.Responsiveness).ClampLength(settings.MaxForce);
+
+        // Empuje sin restar la velocidad actual: apartarse de un vecino o volver a la
+        // zona no frena al pez, que sigue nadando con la bandada.
+        private Vec2 Push(Vec2 velocity) => (velocity * settings.Responsiveness).ClampLength(settings.MaxForce);
     }
 }

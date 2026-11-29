@@ -163,19 +163,47 @@ namespace MoviMente.Games.Equilibrio.Tests
         }
 
         [Test]
-        public void ElCaminoNoSaleDelCampo()
+        public void ElCaminoUsaLosTresCarrilesYCambiaDeCarrilEnCadaAro()
         {
             Start(Difficulty.Hard, seed: 21);
-            var xs = new List<float>();
-            rules.GateSpawned += g => xs.Add(g.X);
+            var lanes = new List<int>();
+            rules.GateSpawned += g =>
+            {
+                Assert.That(Math.Abs(g.X), Is.LessThanOrEqualTo(EquilibrioRules.GateLimitX));
+                lanes.Add((int)Math.Round(g.X / EquilibrioRules.LaneX));
+            };
 
             Run(120f);
 
-            Assert.That(xs.Count, Is.GreaterThan(40));
-            Assert.That(xs.All(x => Math.Abs(x) <= EquilibrioRules.GateLimitX), Is.True);
-            // Cada aro obliga a mover la bandada: nunca queda donde estaba el anterior.
-            for (int i = 1; i < xs.Count; i++)
-                Assert.That(Math.Abs(xs[i] - xs[i - 1]), Is.GreaterThanOrEqualTo(EquilibrioTuning.Hard.MinShift - 1e-4f));
+            Assert.That(lanes.Count, Is.GreaterThan(40));
+            for (int i = 1; i < lanes.Count; i++) Assert.That(lanes[i], Is.Not.EqualTo(lanes[i - 1]));
+            foreach (int lane in new[] { -1, 0, 1 })
+                Assert.That(lanes.Count(l => l == lane), Is.GreaterThan(lanes.Count / 5), $"carril {lane}");
+        }
+
+        // Dos estrellas desbloquean la dificultad siguiente (SessionMetrics.TwoStarsRatio = 0,5):
+        // con el celular quieto no alcanza, ni derecho, ni en un carril, ni entre dos carriles.
+        [TestCase(Difficulty.Easy, 0f)]
+        [TestCase(Difficulty.Medium, 0f)]
+        [TestCase(Difficulty.Hard, 0f)]
+        [TestCase(Difficulty.Easy, 0.73f)]
+        [TestCase(Difficulty.Medium, -0.73f)]
+        [TestCase(Difficulty.Hard, 0.73f)]
+        [TestCase(Difficulty.Easy, 0.365f)]
+        [TestCase(Difficulty.Medium, -0.365f)]
+        [TestCase(Difficulty.Hard, 0.365f)]
+        public void SinMoverElCelular_NoAlcanzaParaDosEstrellas(Difficulty difficulty, float heldTilt)
+        {
+            foreach (int seed in new[] { 1, 2, 3, 4, 5 })
+            {
+                Start(difficulty, seed);
+                tiltX = heldTilt;
+
+                Run(EquilibrioGame.CreateDefinition().Profile(difficulty).DurationSeconds);
+
+                float hitRatio = (float)trials.Count(t => t.Outcome == TrialOutcome.Hit) / trials.Count;
+                Assert.That(hitRatio, Is.LessThan(0.45f), $"semilla {seed}");
+            }
         }
 
         [Test]
