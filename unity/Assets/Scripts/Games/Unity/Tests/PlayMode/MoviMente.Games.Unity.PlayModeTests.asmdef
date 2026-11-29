@@ -1,0 +1,27 @@
+{
+    "name": "MoviMente.Games.Unity.PlayModeTests",
+    "rootNamespace": "MoviMente.Games.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "MoviMente.Gestures",
+        "MoviMente.Gestures.Unity",
+        "MoviMente.Net",
+        "MoviMente.Games.Core",
+        "MoviMente.Games.Unity",
+        "MoviMente.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
