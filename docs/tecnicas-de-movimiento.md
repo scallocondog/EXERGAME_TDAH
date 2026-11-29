@@ -9,9 +9,10 @@
 
 # Corta sin fallar: física predictiva y rutas
 
-Nivel: **Corta sin fallar (RF-13)**, en las tres dificultades. Se juega con
-*swing*: un golpe brusco del celular corta todo lo que esté dentro de la
-**zona de corte**, una franja horizontal de todo el ancho de la pantalla. Hay
+Nivel: **Corta sin fallar (RF-13)**, en las tres dificultades. Las frutas y el
+objeto prohibido pasan por la **zona de corte**, una franja horizontal de todo
+el ancho de la pantalla. Inclinar el celular mueve un **puntero** sobre la
+franja, y un *swing* (golpe brusco) corta lo que está debajo del puntero. Hay
 que cortar las frutas (acierto) y dejar pasar el objeto prohibido (cortarlo es
 error): mide reacción e inhibición.
 
@@ -88,6 +89,28 @@ correcto.
 | Medio | 0,45 | 5 s |
 | Difícil | 0,6 | 3,5 s |
 
+## El puntero: elegir qué cortar
+
+Sin puntero, el *swing* cortaba todo lo que estuviera en la franja: si la fruta
+y el prohibido pasaban a la vez, no había forma de elegir. El puntero lo
+resuelve:
+
+1. La inclinación lateral, suavizada, mueve el puntero hasta el 90 % del ancho
+   del campo (`PointerReach`).
+2. Al hacer *swing*, se apunta con la posición que tenía el puntero **0,15 s
+   antes** (`AimDelaySeconds`): el propio latigazo mueve el celular y, si se
+   usara la posición del momento, el puntero se desviaría.
+3. Se corta todo lo que esté en la franja a menos de medio ancho del puntero
+   (`CutHalfWidth`), y el tajo se dibuja donde se apuntó, corte o no algo.
+
+| Dificultad | Medio ancho del corte |
+| --- | --- |
+| Fácil | 0,30 |
+| Medio | 0,25 |
+| Difícil | 0,20 |
+
+En los niveles altos el corte es más angosto: hay que apuntar mejor.
+
 ## Qué verifican las pruebas
 
 - La fórmula inversa deja la cima exactamente donde se pidió, y el vuelo vuelve
@@ -99,16 +122,20 @@ correcto.
 - El prohibido pasa por cada waypoint en orden, a velocidad constante, y usa el
   sobrante al doblar; su ruta cruza la zona de corte y sale del campo.
 - Cortar al prohibido es error; dejarlo pasar no cuenta.
+- El puntero sigue la inclinación y no sale del campo; un *swing* lejos de la
+  fruta no la corta; se apunta con la posición de 0,15 s antes del latigazo, y
+  con una fruta y la piedra en la franja a la vez, el puntero elige cuál.
 - Solo el *swing* corta; en pausa no se mueve ni se corta nada; la misma semilla
   da la misma partida.
-- PlayMode (`CortaSceneTests`): la escena real lanza frutas y un *swing* en la
-  zona corta la fruta y registra el acierto.
+- PlayMode (`CortaSceneTests`): la escena real lanza frutas, y un *swing* con una
+  fruta en la zona y debajo del puntero la corta y registra el acierto.
 
 ## Cómo verlo en Unity
 
-Escena `Scenes/Game_CortaSinFallar` → servidor corriendo → Play → escanear el
-QR. La dificultad se elige en el objeto **Corta** → componente `CortaView` →
-**Difficulty**.
+Servidor corriendo → escena `Scenes/MainMenu` → Play → escanear el QR → elegir
+Corta sin fallar y la dificultad con el mando. Para abrir la escena sola,
+`Scenes/Game_CortaSinFallar`: la dificultad sale del objeto **Corta** →
+`CortaView` → **Difficulty**.
 
 # Atrapa lo correcto: wandering
 
@@ -177,8 +204,10 @@ recorrido es ondulado y sin zigzag.
 
 ## Cómo verlo en Unity
 
-Escena `Scenes/Game_AtrapaLoCorrecto` → objeto **Atrapa** → componente
-`AtrapaView` → **Difficulty = Hard** → Play.
+Servidor corriendo → escena `Scenes/MainMenu` → Play → escanear el QR → elegir
+Atrapa lo correcto en difícil (se abre con dos estrellas en medio). Para
+verlo sin desbloquear: escena `Scenes/Game_AtrapaLoCorrecto` → objeto
+**Atrapa** → `AtrapaView` → **Difficulty = Hard** → Play.
 
 # Equilibrio: flocking
 
@@ -279,6 +308,7 @@ haga nada: el error se corrige, no se castiga (RNF-05).
 
 ## Cómo verlo en Unity
 
-Escena `Scenes/Game_Equilibrio` → servidor corriendo → Play → escanear el QR.
-La dificultad se elige en el objeto **Equilibrio** → componente
+Servidor corriendo → escena `Scenes/MainMenu` → Play → escanear el QR → elegir
+Equilibrio y la dificultad con el mando. Para abrir la escena sola,
+`Scenes/Game_Equilibrio`: la dificultad sale del objeto **Equilibrio** →
 `EquilibrioView` → **Difficulty**.
