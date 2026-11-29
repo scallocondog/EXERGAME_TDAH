@@ -33,7 +33,7 @@ Estado: ⬜ pendiente · 🟨 en progreso · ✅ hecho y probado.
 | ID | Requisito | Responsable | Cómo se verifica | Estado |
 | --- | --- | --- | --- | --- |
 | RNF-01 | < 100 ms de latencia | Misael | `npm run test:latency` + medición en LAN | 🟨 relay local probado; falta medición de gesto a pantalla en Wi-Fi real |
-| RNF-02 | 60 fps (30 mínimo) | Piero | Unity Profiler en la escena más pesada | ⬜ |
+| RNF-02 | 60 fps (30 mínimo) | Piero | Unity Profiler en la escena más pesada (`RendimientoTests`, P-16) | 🟨 en el editor a 1920×1080, cada juego en difícil (i5-11400H, RTX 3050): en 20 s por juego, de 284 a 356 fps promedio y el 1 % más lento por encima de 100 fps; la más pesada es Sigue la secuencia: en dos corridas de 2 min, entre 167 y 285 fps promedio y el 1 % más lento entre 63 y 104 fps; hubo cuadros aislados por debajo de 30 (la mayoría del editor, algunos dentro del bucle del juego), así que el "nunca por debajo de 30" de P-16 falta medirlo en el build con el Profiler y el celular |
 | RNF-03 | Chrome Android y Safari iOS | Misael | Prueba manual en ambos dispositivos | ⬜ |
 | RNF-04 | HTTPS, sin datos personales | Misael | Revisión de PR + inspección de red | 🟨 servidor local respondió por HTTPS y récords usan PlayerPrefs sin cuentas; falta inspección de tráfico con celular |
 | RNF-05 | Usabilidad TDAH | Santiago | Checklist de la sección 10 de CLAUDE.md | 🟨 aplicado en el mando, en el diseño y en las pantallas de la partida en Unity |
