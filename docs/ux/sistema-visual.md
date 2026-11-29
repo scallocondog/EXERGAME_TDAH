@@ -421,6 +421,7 @@ casi directo desde la maqueta (bordes redondeados, temas con variables).
 | Íconos y fondos, SVG importados como *Vector Image* | `Iconos/`, `Fondos/` |
 | Nunito 700 y 800, licencia OFL | `Fuentes/` |
 | Código: `SessionScreensView` y una vista por pantalla | `Scripts/` |
+| Menú (sala, elegir juego, dificultad): estructura, medidas y código | `Pantallas/Menu.uxml`, `Pantallas/Menu.uss`, `Scripts/MenuScreensView.cs` (escena `MainMenu`) |
 
 `SessionScreensView` va en el prefab `CoreSystems`, en el hijo "Pantallas de la
 partida", junto al audio: toda escena que use `GameRunner` tiene estas pantallas
@@ -437,15 +438,20 @@ Qué decide la UI y qué no:
   `SessionControls` (Piero). Por eso, en Unity, el audio de las instrucciones es
   un indicador y no una opción con foco: si la tuviera, el botón igual empezaría
   la cuenta.
-- "Salir" y "Elegir otro juego" avisan con el evento `GameMenuRequested`: el
-  menú de juegos (RF-09) todavía no existe.
+- "Salir" y "Elegir otro juego" avisan con el evento `GameMenuRequested`;
+  `GameMenuReturn`, en el mismo objeto del prefab, carga la escena `MainMenu`.
+- El menú lo maneja el Mando 1: inclinar mueve el foco, el botón entra y, en
+  Dificultad, pausa vuelve a elegir juego (el mando no tiene otro botón). Sigue
+  la secuencia se ve apagada con "Pronto" y sin foco hasta que exista (RF-12).
+- Al entrar al menú, Unity le manda al mando el estado `playing`: si se salió
+  desde la pausa, eso le quita la capa "Juego en pausa" que tapaba el botón.
 - El puntaje en pantalla usa `Metrics/` (RF-15): 10 por acierto. Estrellas: 3 con el 80 % de aciertos o más,
   2 con el 50 % o más y 1 si no. Solo se ven las ganadas, nunca un hueco.
 - El "+10" y "3 seguidos" salen debajo del puntaje: la UI no sabe dónde está el
   objeto, y `AtrapaView` ya tiñe la canasta en el acierto.
 - Los récords se guardan por juego y dificultad en la PC. Dos estrellas en fácil
-  desbloquean medio; dos en medio desbloquean difícil. El menú de selección
-  (RF-09) aún debe leer ese dato.
+  desbloquean medio; dos en medio desbloquean difícil. En Dificultad, las
+  cerradas se ven apagadas y el foco no llega a ellas.
 
 Diferencias con la maqueta, por lo que USS no tiene: sin bordes punteados (el
 chip "Esperando mando…" y el círculo del mando desconectado van con borde liso),
@@ -459,8 +465,6 @@ sin números tabulares.
 - Grabar las locuciones y reemplazar las temporales de `Audio/Voces/`.
 - Que suene la frase del gesto en las instrucciones: `SessionSounds` todavía no
   tiene esa voz, y cambia según el minijuego.
-- Los menús en Unity: sala de inicio, elegir juego y dificultad (RF-09, con
-  Piero).
 - Probar en una partida real la lectura del mejor puntaje y la píldora
   "¡Nuevo récord!" del guardado local (RF-17).
 - `Diagnostics/SessionDebugHud` (de Piero) ya no está en ninguna escena: las de

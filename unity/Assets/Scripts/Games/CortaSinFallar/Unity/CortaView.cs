@@ -66,6 +66,7 @@ namespace MoviMente.Games.CortaSinFallar
             effects = GetComponent<CortaEffects>();
             if (effects == null) effects = gameObject.AddComponent<CortaEffects>();
 
+            difficulty = CoreSystems.Instance.TakeRequestedDifficulty(difficulty);
             CoreSystems.Instance.Runner.Begin(CortaSinFallarGame.CreateDefinition(onRulesCreated: Bind), difficulty,
                 CortaSinFallarRules.PlayerSlot);
         }

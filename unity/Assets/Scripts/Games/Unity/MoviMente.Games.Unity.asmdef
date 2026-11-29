@@ -3,6 +3,9 @@
     "rootNamespace": "MoviMente.Games",
     "references": [
         "MoviMente.Games.Core",
+        "MoviMente.Games.AtrapaLoCorrecto",
+        "MoviMente.Games.CortaSinFallar",
+        "MoviMente.Games.Equilibrio",
         "MoviMente.Gestures",
         "MoviMente.Gestures.Unity",
         "MoviMente.Net"
