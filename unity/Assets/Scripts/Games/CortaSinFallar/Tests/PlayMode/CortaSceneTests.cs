@@ -26,15 +26,19 @@ namespace MoviMente.Games.CortaSinFallar.Tests
             session.SetPadConnected(CortaSinFallarRules.PlayerSlot, true);
             session.BeginCountdown();
             CortaView view = Object.FindFirstObjectByType<CortaView>();
+            // Sin mando el puntero queda en el centro: se espera una fruta que pase
+            // por la zona justo debajo de él, que es la que el swing corta (RF-13).
             FlyingObject fruit = null;
-            for (float waited = 0f; waited < 8f && fruit == null; waited += Time.deltaTime)
+            for (float waited = 0f; waited < 40f && fruit == null; waited += Time.deltaTime)
             {
                 yield return null;
-                fruit = view.Rules?.Objects.FirstOrDefault(o => o.Kind == FlyingKind.Valid
-                    && CortaSinFallarRules.IsCuttable(o, session.ElapsedSeconds));
+                CortaSinFallarRules rules = view.Rules;
+                fruit = rules?.Objects.FirstOrDefault(o => o.Kind == FlyingKind.Valid
+                    && CortaSinFallarRules.IsCuttable(o, session.ElapsedSeconds)
+                    && Mathf.Abs(o.Position.X - rules.PointerX) <= rules.CutHalfWidth * 0.8f);
             }
 
-            Assert.That(fruit, Is.Not.Null, "ninguna fruta llegó a la zona de corte");
+            Assert.That(fruit, Is.Not.Null, "ninguna fruta pasó por la zona debajo del puntero");
             Assert.That(GameObject.Find($"Fruta {fruit.Id}"), Is.Not.Null);
 
             int hits = 0;
