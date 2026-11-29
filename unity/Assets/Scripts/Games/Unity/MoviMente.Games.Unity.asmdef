@@ -6,6 +6,7 @@
         "MoviMente.Games.AtrapaLoCorrecto",
         "MoviMente.Games.CortaSinFallar",
         "MoviMente.Games.Equilibrio",
+        "MoviMente.Games.SigueLaSecuencia",
         "MoviMente.Gestures",
         "MoviMente.Gestures.Unity",
         "MoviMente.Net"

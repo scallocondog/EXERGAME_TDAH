@@ -8,16 +8,14 @@ namespace MoviMente.Games.Tests
     public sealed class MinigameRegistryTests
     {
         [Test]
-        public void RegistraLosTresMinijuegos_YSigueLaSecuenciaSeVePeroNoSeElige()
+        public void RegistraLosCuatroMinijuegos_YTodosSeEligenEnElOrdenDeLaMaqueta()
         {
             MinigameCatalog catalog = MinigameRegistry.CreateCatalog();
             var menu = new GameMenu(catalog, MinigameRegistry.MenuOrder, _ => Difficulty.Easy);
 
-            Assert.That(catalog.All.Select(g => g.Id),
-                Is.EqualTo(new[] { "atrapa-lo-correcto", "corta-sin-fallar", "equilibrio" }));
-            Assert.That(menu.Entries.Count, Is.EqualTo(4));
-            Assert.That(menu.Entries.Single(e => e.Id == MinigameRegistry.SigueLaSecuenciaId).Available, Is.False);
-            Assert.That(menu.Choosable.Count, Is.EqualTo(3));
+            string[] order = { "atrapa-lo-correcto", "sigue-la-secuencia", "corta-sin-fallar", "equilibrio" };
+            Assert.That(catalog.All.Select(g => g.Id), Is.EqualTo(order));
+            Assert.That(menu.Choosable.Select(e => e.Id), Is.EqualTo(order));
         }
 
         // Si falta una escena en el build, el menú cargaría una escena que no existe.
