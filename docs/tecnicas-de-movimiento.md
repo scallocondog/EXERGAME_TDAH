@@ -211,7 +211,7 @@ son (velocidad deseada − velocidad actual) por `Responsiveness`:
    velocidad deseada es la media de los vecinos más un tirón hacia su centro.
    Mantiene el grupo. Con la cohesión clásica (deseada = ir al centro), cada pez
    frenaba al grupo entero y la bandada llegaba a los aros a la mitad de la
-   velocidad; las pruebas en difícil lo detectaron.
+   velocidad; una prueba lo verifica.
 4. **Seguimiento de la guía:** *seek* con frenado (*arrive*): a toda velocidad
    lejos de la guía y cada vez más lento al llegar. Es lo único que frena a la
    bandada: por eso se queda quieta junto a la guía.
@@ -262,7 +262,8 @@ haga nada: el error se corrige, no se castiga (RNF-05).
 
 - Cada regla por separado: la separación aparta a dos peces pegados, la
   cohesión junta a los dispersos y la alineación iguala sus velocidades.
-- Con todas juntas, la bandada llega a la guía y frena, sin amontonarse.
+- Con todas juntas, la bandada nada casi a velocidad máxima hacia la guía,
+  llega, frena y no se amontona.
 - Con miedo se abre más de 1,5 veces y con calma vuelve a su tamaño.
 - La velocidad nunca pasa del máximo, un pez fuera de su zona vuelve y un
   cuadro lento da lo mismo que varios cortos.
