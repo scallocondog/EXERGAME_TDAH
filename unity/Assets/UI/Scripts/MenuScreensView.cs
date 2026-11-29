@@ -21,7 +21,11 @@ namespace MoviMente.UI
         private const string FocusClass = "foco";
         private const string PendingClass = "pronto";
         private const string LockedClass = "bloqueada";
+        private const string RecordClass = "con-record";
         private const string LightThemeClass = "tema-claro";
+        // Entrar a una pantalla: 220 ms, fundido y 24 px hacia arriba (docs/ux/sistema-visual.md §5).
+        private const float EnterSeconds = 0.22f;
+        private const float EnterRise = 24f;
 
         private enum MenuScreen { None, Room, Games, Difficulty }
 
@@ -31,8 +35,10 @@ namespace MoviMente.UI
         private readonly ScoreStore scores = new ScoreStore(new PlayerPrefsScorePreferences());
         private readonly List<VisualElement> gameCards = new List<VisualElement>();
         private readonly List<VisualElement> levelCards = new List<VisualElement>();
+        private readonly Pulse enter = new Pulse();
 
         private CoreSystems core;
+        private VisualElement entering;
         private GameMenu menu;
         private VisualElement root;
         private VisualElement roomScreen;
@@ -95,7 +101,9 @@ namespace MoviMente.UI
             // pausa" encima del botón: "playing" es el valor del protocolo que la quita.
             if (connected && !padWasConnected) core.Connection.SendState(MenuSlot, PadScreenState.Playing);
             padWasConnected = connected;
-            Show(connected ? menuScreen : MenuScreen.Room);
+            float now = Time.unscaledTime;
+            Show(connected ? menuScreen : MenuScreen.Room, now);
+            PaintEnter(now);
         }
 
         // Las tarjetas de juego que existen reciben foco, en el orden en que se ven.
@@ -115,13 +123,41 @@ namespace MoviMente.UI
             levelCards.Add(difficultyScreen.Q("nivel-dificil"));
         }
 
-        private void Show(MenuScreen next)
+        private void Show(MenuScreen next, float now)
         {
             if (next == shown) return;
             shown = next;
             roomScreen.EnableInClassList(ActiveClass, next == MenuScreen.Room);
             gamesScreen.EnableInClassList(ActiveClass, next == MenuScreen.Games);
             difficultyScreen.EnableInClassList(ActiveClass, next == MenuScreen.Difficulty);
+
+            // El único movimiento que no pidió el jugador: la pantalla nueva entra una vez y se queda quieta.
+            if (entering != null) PaintEnterAt(1f);
+            entering = next switch
+            {
+                MenuScreen.Room => roomScreen,
+                MenuScreen.Games => gamesScreen,
+                MenuScreen.Difficulty => difficultyScreen,
+                _ => null,
+            };
+            if (entering == null) return;
+            enter.Start(now, EnterSeconds);
+            PaintEnterAt(0f);
+        }
+
+        private void PaintEnter(float now)
+        {
+            if (entering == null) return;
+            float? t = enter.Progress(now);
+            PaintEnterAt(t ?? 1f);
+            if (!t.HasValue) entering = null;
+        }
+
+        private void PaintEnterAt(float t)
+        {
+            float eased = 1f - (1f - t) * (1f - t);
+            entering.style.opacity = eased;
+            entering.style.translate = new Translate(0f, EnterRise * (1f - eased));
         }
 
         private void OnGesture(GestureEvent gesture)
@@ -175,7 +211,14 @@ namespace MoviMente.UI
             // Las cerradas se ven apagadas y el foco no llega a ellas: Fácil siempre está
             // abierta y las demás se abren en orden, así que alcanza con acortar la lista.
             for (int i = 0; i < levelCards.Count; i++)
-                levelCards[i].EnableInClassList(LockedClass, !menu.IsUnlocked(game, (Difficulty)i));
+            {
+                var level = (Difficulty)i;
+                levelCards[i].EnableInClassList(LockedClass, !menu.IsUnlocked(game, level));
+                // El récord se ve solo si ya jugó esa dificultad: nunca un cero (RF-17).
+                int best = scores.BestScore(game.Id, level);
+                levelCards[i].EnableInClassList(RecordClass, best > 0);
+                levelCards[i].Q<Label>(className: "record__puntos").text = best.ToString();
+            }
             levelFocus = new FocusList(menu.UnlockedCount(game));
             levelFocus.Reset((int)menu.StartingDifficulty(game));
             Paint(levelCards, levelFocus);

@@ -444,6 +444,13 @@ Qué decide la UI y qué no:
   Dificultad, pausa vuelve a elegir juego (el mando no tiene otro botón). Un
   minijuego que todavía no esté en el catálogo se ve apagado con "Pronto" y sin
   foco; hoy están los cuatro.
+- Diseño del menú: cada tarjeta de juego tiene a la izquierda un escenario con
+  el color de su juego (el mismo de su ícono) y, debajo del nombre, una ficha con
+  el gesto con que se juega (inclinar o latigazo). En Dificultad, debajo del
+  nombre va el récord del jugador (estrella y puntaje) si ya jugó esa dificultad;
+  las cerradas apagan el ícono y el nombre y muestran un candado
+  (`Iconos/UiCandado.svg`). La ayuda de abajo son fichas sueltas. Al cambiar de
+  pantalla, la nueva entra una vez con fundido y 24 px (§5) y se queda quieta.
 - Al entrar al menú, Unity le manda al mando el estado `playing`: si se salió
   desde la pausa, eso le quita la capa "Juego en pausa" que tapaba el botón.
 - El puntaje en pantalla usa `Metrics/` (RF-15): 10 por acierto. Estrellas: 3 con el 80 % de aciertos o más,
