@@ -2,6 +2,7 @@
 
 | Fase | Técnica | Nivel | Código |
 | --- | --- | --- | --- |
+| Final | Flocking (boids de Reynolds) | Equilibrio (RF-14) | [`Flock.cs`](../unity/Assets/Scripts/Games/Equilibrio/Flock.cs) |
 | 2 | Física predictiva (lanzamiento de proyectil) | Corta sin fallar (RF-13) | [`Projectile.cs`](../unity/Assets/Scripts/Games/CortaSinFallar/Projectile.cs) |
 | 2 | Rutas (waypoints) | Corta sin fallar (RF-13) | [`WaypointFollower.cs`](../unity/Assets/Scripts/Games/CortaSinFallar/WaypointFollower.cs) |
 | 1 | Wandering | Atrapa lo correcto (RF-11), difícil | [`Wandering.cs`](../unity/Assets/Scripts/Games/AtrapaLoCorrecto/Wandering.cs) |
@@ -178,3 +179,96 @@ recorrido es ondulado y sin zigzag.
 
 Escena `Scenes/Game_AtrapaLoCorrecto` → objeto **Atrapa** → componente
 `AtrapaView` → **Difficulty = Hard** → Play.
+
+# Equilibrio: flocking
+
+Nivel: **Equilibrio (RF-14)**, en las tres dificultades. El jugador inclina el
+celular y mueve una **guía**; una bandada de 10 peces la sigue con flocking.
+Por el camino bajan **aros**: si al menos el 60 % de los peces cruza dentro del
+aro es acierto; si no, omisión. Inclinar de golpe **asusta** a los peces y la
+bandada se abre; con calma se vuelve a juntar sola. Mide autorregulación y
+control motor: gana el que guía con el celular estable.
+
+Código: [`Flock.cs`](../unity/Assets/Scripts/Games/Equilibrio/Flock.cs) (técnica),
+[`EquilibrioRules.cs`](../unity/Assets/Scripts/Games/Equilibrio/EquilibrioRules.cs) (juego).
+Pruebas: [`Equilibrio/Tests/`](../unity/Assets/Scripts/Games/Equilibrio/Tests/)
+(`FlockTests`, `EquilibrioTests`).
+
+## Cómo funciona (boids de Reynolds)
+
+Ningún pez sabe dónde está la bandada: cada uno mira solo a sus vecinos (radio
+0,35) y suma cuatro fuerzas de *steering* (velocidad deseada − velocidad
+actual, por `Responsiveness` y con tope `MaxForce`):
+
+1. **Separación:** se aparta de los que están a menos de 0,11, más fuerte cuanto
+   más se metieron en ese radio (desde cero en el borde: si el empuje saltara
+   de golpe, la bandada temblaría al quedarse quieta). Evita que se amontonen.
+2. **Alineación:** iguala la velocidad media de los vecinos. Hace que naden
+   hacia el mismo lado.
+3. **Cohesión:** va hacia el centro de los vecinos. Mantiene el grupo.
+4. **Seguimiento de la guía:** *seek* con frenado (*arrive*): a toda velocidad
+   lejos de la guía y cada vez más lento al llegar.
+
+Las fuerzas de todos los peces se calculan con las posiciones del mismo cuadro
+y recién después se mueven, así el orden de los peces no cambia el resultado.
+La velocidad nunca pasa de `MaxSpeed`. Un cuadro lento se parte en pasos de
+1/60 s, así la bandada no oscila si Unity se traba un instante.
+
+**La calma** une la técnica con el objetivo del juego. Las reglas miden qué tan
+rápido cambia la inclinación (suavizada para no confundir el temblor del sensor
+con un movimiento brusco). Si pasa de `CalmTiltRate`, la calma baja; si no,
+sube sola. Con miedo (calma 0):
+
+- el radio de separación se triplica y su peso también: los peces se abren;
+- la cohesión y la alineación se apagan;
+- el seguimiento de la guía baja al 30 %.
+
+Al volver la calma, la cohesión junta otra vez la bandada sin que el jugador
+haga nada: el error se corrige, no se castiga (RNF-05).
+
+## Decisiones de diseño
+
+| Decisión | Motivo |
+| --- | --- |
+| Lo brusco se mide con la inclinación, no con el gesto de sacudir | Sacudir se confunde con el swing (docs/gestos.md); así el minijuego no usa gestos discretos, como Atrapa lo correcto. |
+| Aros que bajan por un camino que serpentea | Las métricas (RF-15) necesitan ensayos: cada aro es uno, con acierto u omisión y tiempo de reacción. |
+| Sin errores de comisión | No hay nada "prohibido": no pasar por un aro es una omisión. |
+| Cada aro se corre al menos `MinShift` del anterior | Siempre hay que mover la bandada; nunca se gana quedándose quieto. |
+| La guía sigue la posición de la inclinación, no su velocidad | Igual que la canasta: mantener el celular inclinado deja la bandada quieta en ese lugar. |
+| Azar con semilla (`System.Random`) y física sin Unity | La misma semilla da la misma partida y todo se prueba sin abrir la escena. |
+
+## Parámetros
+
+| Dónde | Parámetro | Valor |
+| --- | --- | --- |
+| `EquilibrioTuning` | `GateHalfWidth` (fácil / medio / difícil) | 0,32 / 0,26 / 0,21 |
+| `EquilibrioTuning` | `GateIntervalSeconds` | 3,2 / 2,6 / 2,1 |
+| `EquilibrioTuning` | `GateTravelSeconds` | 4,0 / 3,4 / 2,8 |
+| `EquilibrioTuning` | `MinShift` – `MaxShift` | 0,15–0,50 / 0,25–0,70 / 0,35–0,90 |
+| `EquilibrioTuning` | `CalmTiltRate` | 3,0 / 2,4 / 1,8 |
+| `EquilibrioRules` | Peces, `PassRatio` | 10, 60 % |
+| `FlockSettings` | `MaxSpeed`, `MaxForce`, `Responsiveness` | 1,6, 5, 4 |
+| `FlockSettings` | Radios: vecinos, separación, frenado | 0,35, 0,11, 0,35 |
+| `FlockSettings` | Pesos: separación, alineación, cohesión, seguimiento | 1,5, 0,6, 0,8, 1 |
+
+## Qué verifican las pruebas
+
+- Cada regla por separado: la separación aparta a dos peces pegados, la
+  cohesión junta a los dispersos y la alineación iguala sus velocidades.
+- Con todas juntas, la bandada llega a la guía y frena, sin amontonarse.
+- Con miedo se abre más de 1,5 veces y con calma vuelve a su tamaño.
+- La velocidad nunca pasa del máximo, un pez fuera de su zona vuelve y un
+  cuadro lento da lo mismo que varios cortos.
+- Guiando con calma hacia cada aro, todos son aciertos con tiempo de reacción;
+  en difícil, al menos el 80 %.
+- Dejar la bandada lejos del aro es omisión, nunca error.
+- Inclinar de un lado al otro baja la calma y abre la bandada; un barrido lento
+  no asusta y la calma vuelve sola.
+- El camino no sale del campo y cada aro se corre respecto del anterior.
+- En pausa no se mueve nada y la misma semilla da la misma partida.
+
+## Cómo verlo en Unity
+
+Escena `Scenes/Game_Equilibrio` → servidor corriendo → Play → escanear el QR.
+La dificultad se elige en el objeto **Equilibrio** → componente
+`EquilibrioView` → **Difficulty**.
