@@ -2,6 +2,7 @@
 using MoviMente.Games.AtrapaLoCorrecto;
 using MoviMente.Games.CortaSinFallar;
 using MoviMente.Games.Equilibrio;
+using MoviMente.Games.SigueLaSecuencia;
 
 namespace MoviMente.Games
 {
@@ -9,14 +10,12 @@ namespace MoviMente.Games
     public static class MinigameRegistry
     {
         public const string MenuSceneName = "MainMenu";
-        // RF-12: se ve en el menú, pero hasta que exista no recibe foco.
-        public const string SigueLaSecuenciaId = "sigue-la-secuencia";
 
         // Orden de las tarjetas, como en la maqueta (docs/ux/maqueta/).
         public static readonly string[] MenuOrder =
         {
             AtrapaLoCorrectoGame.Id,
-            SigueLaSecuenciaId,
+            SigueLaSecuenciaGame.Id,
             CortaSinFallarGame.Id,
             EquilibrioGame.Id,
         };
@@ -25,6 +24,7 @@ namespace MoviMente.Games
         {
             var catalog = new MinigameCatalog();
             catalog.Register(AtrapaLoCorrectoGame.CreateDefinition());
+            catalog.Register(SigueLaSecuenciaGame.CreateDefinition());
             catalog.Register(CortaSinFallarGame.CreateDefinition());
             catalog.Register(EquilibrioGame.CreateDefinition());
             return catalog;

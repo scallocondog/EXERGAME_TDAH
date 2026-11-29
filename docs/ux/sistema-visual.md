@@ -441,8 +441,9 @@ Qué decide la UI y qué no:
 - "Salir" y "Elegir otro juego" avisan con el evento `GameMenuRequested`;
   `GameMenuReturn`, en el mismo objeto del prefab, carga la escena `MainMenu`.
 - El menú lo maneja el Mando 1: inclinar mueve el foco, el botón entra y, en
-  Dificultad, pausa vuelve a elegir juego (el mando no tiene otro botón). Sigue
-  la secuencia se ve apagada con "Pronto" y sin foco hasta que exista (RF-12).
+  Dificultad, pausa vuelve a elegir juego (el mando no tiene otro botón). Un
+  minijuego que todavía no esté en el catálogo se ve apagado con "Pronto" y sin
+  foco; hoy están los cuatro.
 - Al entrar al menú, Unity le manda al mando el estado `playing`: si se salió
   desde la pausa, eso le quita la capa "Juego en pausa" que tapaba el botón.
 - El puntaje en pantalla usa `Metrics/` (RF-15): 10 por acierto. Estrellas: 3 con el 80 % de aciertos o más,

@@ -34,6 +34,7 @@ namespace MoviMente.UI
         public static GameCard For(string id) => id switch
         {
             "atrapa-lo-correcto" => new GameCard("Atrapa lo correcto", "Inclina para mover la canasta", GestureDemo.Tilt),
+            "sigue-la-secuencia" => new GameCard("Sigue la secuencia", "Mira y repite los movimientos", GestureDemo.Tilt),
             "corta-sin-fallar" => new GameCard("Corta sin fallar", "Corta las frutas, no las piedras", GestureDemo.Swing),
             "equilibrio" => new GameCard("Equilibrio", "Inclina despacio para guiar a los peces", GestureDemo.Tilt),
             _ => new GameCard(id, "¡Prepárate!", GestureDemo.None),

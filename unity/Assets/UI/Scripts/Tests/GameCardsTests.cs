@@ -24,6 +24,15 @@ namespace MoviMente.UI.Tests
         }
 
         [Test]
+        public void SigueLaSecuencia_SeMuestraInclinando()
+        {
+            GameCard card = GameCards.For("sigue-la-secuencia");
+            Assert.That(card.Name, Is.EqualTo("Sigue la secuencia"));
+            Assert.That(card.Instruction, Is.EqualTo("Mira y repite los movimientos"));
+            Assert.That(card.Demo, Is.EqualTo(GestureDemo.Tilt));
+        }
+
+        [Test]
         public void Equilibrio_SeMuestraInclinando()
         {
             GameCard card = GameCards.For("equilibrio");
