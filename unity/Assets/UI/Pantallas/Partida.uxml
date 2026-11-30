@@ -70,9 +70,9 @@
                 </ui:VisualElement>
                 <!-- Sigue la secuencia (RF-12): las fichas marcan el orden a repetir -->
                 <ui:VisualElement name="demo-secuencia" class="demo__secuencia solo-secuencia">
-                    <ui:VisualElement name="demo-paso-0" class="demo__paso" />
-                    <ui:VisualElement name="demo-paso-1" class="demo__paso" />
-                    <ui:VisualElement name="demo-paso-2" class="demo__paso" />
+                    <ui:VisualElement name="demo-paso-0" class="demo__paso demo__paso--izquierda" />
+                    <ui:VisualElement name="demo-paso-1" class="demo__paso demo__paso--adelante" />
+                    <ui:VisualElement name="demo-paso-2" class="demo__paso demo__paso--derecha" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="instr__empezar">

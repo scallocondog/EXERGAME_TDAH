@@ -589,13 +589,19 @@
     margin-left: 18px;
     margin-right: 18px;
     border-radius: 32px;
-    background-color: var(--pozo);
-    transition-property: background-color, scale;
+    opacity: 0.5;
+    transition-property: opacity, scale;
     transition-duration: 0.14s;
 }
 
+/* Cada ficha lleva el color de su dirección en el tablero (RF-12): así el niño
+   aprende la relación color-dirección antes de jugar. Se enciende en su turno. */
+.demo__paso--izquierda { background-color: #f2a65a; }
+.demo__paso--adelante { background-color: #58cfa6; }
+.demo__paso--derecha { background-color: #9d8df1; }
+
 .demo__paso.activo {
-    background-color: var(--pad1);
+    opacity: 1;
     scale: 1.18 1.18;
 }
 
