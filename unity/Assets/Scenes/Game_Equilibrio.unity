@@ -163,7 +163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07f7ed93f27468543b9ee3afc4a5acc8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MoviMente.Games.Equilibrio.Unity::MoviMente.Games.Equilibrio.EquilibrioView
-  fishModel: {fileID: 0}
+  fishModel: {fileID: 5381249911835940322, guid: 55363c74a9ec61b48b04756758c8a28b, type: 3}
   difficulty: 0
   fieldHalfWidth: 6
   fieldHeight: 7
