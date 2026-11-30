@@ -46,8 +46,8 @@ umbrales:
    inclinación en X/Y, si está estable y cada gesto detectado.
 
 La URL del servidor se cambia en el componente `ServerConnection`
-(`ws://localhost:3443/unity` por defecto; `wss://` si el servidor tiene
-certificados de mkcert).
+(`ws://127.0.0.1:3444/unity` por defecto: el puerto local del servidor, que no
+usa certificado). Unity nunca desactiva la validación de certificados.
 
 ## Gestos (`Scripts/Gestures`, RF-05, RF-06)
 
@@ -110,6 +110,49 @@ juego → fin. Además:
 - **Salidas:** `StateChanged` para la UI (Santiago) y `TrialReported`
   (acierto, error u omisión, con tiempo de reacción) para métricas (Misael) y
   vibración.
+
+## Partida en Unity (`Scripts/Games/Unity`, RF-07, RF-18, RF-19)
+
+- **`Prefabs/CoreSystems`**: conexión, gestos, QR y `GameRunner` en un objeto
+  que sobrevive a los cambios de escena, para que la sala no se cierre al pasar
+  del menú al minijuego. Cada escena lleva una copia para poder abrirse sola;
+  si ya hay una viva, la copia se apaga antes de conectarse. Se accede con
+  `CoreSystems.Instance`.
+- **`GameRunner.Begin(definición, dificultad, slots)`** crea la `GameSession`
+  y la hace avanzar cada cuadro. Además:
+  - le pasa los gestos;
+  - si llega `pad_state: disconnected`, pausa; al volver el mando, retoma;
+  - manda `hit` o `miss` al mando del acierto o error (la omisión no vibra);
+  - avisa al mando `playing` o `paused`.
+- **Botones del mando:** `confirm` en instrucciones empieza la cuenta
+  regresiva; `pause` pausa y, en la pausa, reanuda. Reintentar y salir los
+  elige la UI de pausa (Santiago) llamando a `Session.Retry()` / `Quit()`.
+
+**Escena `Scenes/Game_AtrapaLoCorrecto`** (RF-11), jugable con el celular:
+
+1. `cd server && npm run dev`.
+2. Abrir la escena y dar Play. Si falta el mando, el HUD muestra la sala y el QR.
+3. Escanear, calibrar y tocar el botón del mando para empezar.
+
+En difícil los objetos pasean de lado a lado mientras caen (Wandering de
+Reynolds): ver [docs/tecnicas-de-movimiento.md](../docs/tecnicas-de-movimiento.md).
+La dificultad de la escena se elige en `AtrapaView`.
+
+Las categorías son forma + color (esfera, cubo, cápsula) hasta que lleguen los
+íconos definitivos. La categoría pedida se ve en el panel de arriba a la
+izquierda desde la pantalla de instrucciones. Las pantallas (sala, instrucciones,
+cuenta, HUD, pausa y resultados) son las de `Assets/UI/`, que vienen en el prefab
+`CoreSystems`; el HUD de prueba (`Diagnostics/SessionDebugHud`) ya no está en la escena.
+
+**Escena `Scenes/Game_CortaSinFallar`** (RF-13), igual de jugable: servidor,
+Play y escanear. Se juega con *swing*: corta todo lo que esté en la franja
+(zona de corte). Las frutas (mismos modelos que Atrapa) salen en tiro
+parabólico y la piedra gris es el prohibido, que cruza siguiendo waypoints.
+Física predictiva y rutas: [docs/tecnicas-de-movimiento.md](../docs/tecnicas-de-movimiento.md).
+La dificultad se elige en `CortaView`. Al estilo Fruit Ninja, `CortaEffects` parte
+la fruta cortada en dos mitades con jugo y dibuja un tajo en cada latigazo; lo
+prohibido no explota, se desvanece (RNF-05). Sus colores y tiempos se ajustan en
+el Inspector, sin tocar las reglas.
 
 ## Reglas
 

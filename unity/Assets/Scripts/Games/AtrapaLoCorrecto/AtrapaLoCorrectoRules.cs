@@ -23,6 +23,8 @@ namespace MoviMente.Games.AtrapaLoCorrecto
         public AtrapaLoCorrectoRules(Random random)
         {
             this.random = random ?? throw new ArgumentNullException(nameof(random));
+            // Se conoce desde antes de empezar: la pantalla de instrucciones la muestra (RF-10).
+            TargetCategory = random.Next(CategoryCount);
         }
 
         public event Action<FallingItem> ItemSpawned;
@@ -30,7 +32,7 @@ namespace MoviMente.Games.AtrapaLoCorrecto
         public event Action<FallingItem, bool> ItemResolved;
 
         // Una sola instrucción por partida (RNF-05): la categoría no cambia.
-        public int TargetCategory { get; private set; }
+        public int TargetCategory { get; }
         public float BasketX { get; private set; }
         public float BasketHalfWidth => tuning.BasketHalfWidth;
         public IReadOnlyList<FallingItem> Items => items;
@@ -38,7 +40,6 @@ namespace MoviMente.Games.AtrapaLoCorrecto
         public override void OnStart()
         {
             tuning = AtrapaTuning.For(Context.Difficulty);
-            TargetCategory = random.Next(CategoryCount);
             nextSpawnAt = Context.ElapsedSeconds + FirstSpawnDelaySeconds;
         }
 
@@ -68,6 +69,10 @@ namespace MoviMente.Games.AtrapaLoCorrecto
             for (int i = items.Count - 1; i >= 0; i--)
             {
                 FallingItem item = items[i];
+                if (tuning.WanderSpeed > 0f)
+                {
+                    Wandering.Step(item, 1f / tuning.FallSeconds, tuning.WanderSpeed, SpawnMargin, deltaSeconds, random);
+                }
                 item.Y -= deltaSeconds / tuning.FallSeconds;
                 bool underBasket = Math.Abs(item.X - BasketX) <= tuning.BasketHalfWidth + ItemRadius;
                 if (underBasket && item.AlignedAt == null) item.AlignedAt = now;
@@ -102,6 +107,9 @@ namespace MoviMente.Games.AtrapaLoCorrecto
             float x = (float)(random.NextDouble() * 2.0 - 1.0) * SpawnMargin;
 
             var item = new FallingItem(nextId++, category, isTarget, x, at);
+            // Solo con Wandering se sortea el rumbo inicial: fácil y medio no gastan
+            // números del azar y siguen dando la misma partida para la misma semilla.
+            if (tuning.WanderSpeed > 0f) item.WanderAngle = (float)(random.NextDouble() * 2.0 * Math.PI);
             items.Add(item);
             ItemSpawned?.Invoke(item);
         }

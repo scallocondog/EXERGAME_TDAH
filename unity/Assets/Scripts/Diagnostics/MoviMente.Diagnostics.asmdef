@@ -4,7 +4,9 @@
     "references": [
         "MoviMente.Gestures",
         "MoviMente.Gestures.Unity",
-        "MoviMente.Net"
+        "MoviMente.Net",
+        "MoviMente.Games.Core",
+        "MoviMente.Games.Unity"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,0 +1,17 @@
+{
+    "name": "MoviMente.Games.SigueLaSecuencia",
+    "rootNamespace": "MoviMente.Games.SigueLaSecuencia",
+    "references": [
+        "MoviMente.Gestures",
+        "MoviMente.Games.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

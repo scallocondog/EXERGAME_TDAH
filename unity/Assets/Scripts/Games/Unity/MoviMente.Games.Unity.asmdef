@@ -1,0 +1,23 @@
+{
+    "name": "MoviMente.Games.Unity",
+    "rootNamespace": "MoviMente.Games",
+    "references": [
+        "MoviMente.Games.Core",
+        "MoviMente.Games.AtrapaLoCorrecto",
+        "MoviMente.Games.CortaSinFallar",
+        "MoviMente.Games.Equilibrio",
+        "MoviMente.Games.SigueLaSecuencia",
+        "MoviMente.Gestures",
+        "MoviMente.Gestures.Unity",
+        "MoviMente.Net"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

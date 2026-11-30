@@ -1,0 +1,20 @@
+{
+    "name": "MoviMente.Games.CortaSinFallar.Unity",
+    "rootNamespace": "MoviMente.Games.CortaSinFallar",
+    "references": [
+        "MoviMente.Games.CortaSinFallar",
+        "MoviMente.Games.Core",
+        "MoviMente.Games.Unity",
+        "MoviMente.Gestures",
+        "MoviMente.Gestures.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

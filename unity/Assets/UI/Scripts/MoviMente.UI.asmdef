@@ -1,0 +1,22 @@
+{
+    "name": "MoviMente.UI",
+    "rootNamespace": "MoviMente.UI",
+    "references": [
+        "MoviMente.Games.Core",
+        "MoviMente.Games.Unity",
+        "MoviMente.Metrics",
+        "MoviMente.Storage",
+        "MoviMente.Gestures",
+        "MoviMente.Gestures.Unity",
+        "MoviMente.Net"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,450 @@
+/* RF-08, RF-09, RF-17: pantallas 2 y 3 del menú, en px de 1920 × 1080 (docs/ux/sistema-visual.md §6).
+   Usa los tokens de Tema.uss y las piezas de Partida.uss (sala, logo, píldoras, íconos).
+   Lo único llamativo es el color de cada juego en su escenario: con eso se reconoce sin
+   leer. El resto queda quieto y sobrio. USS no tiene box-shadow ni gap: el halo del foco
+   es el contenedor .envoltura y los espacios son márgenes. */
+
+/* --- Arriba: el logo o el juego elegido a la izquierda, el mando a la derecha --- */
+.pildora--mando {
+    position: absolute;
+    right: 96px;
+    top: 58px;
+}
+
+.pildora .numero-mando {
+    width: 48px;
+    height: 48px;
+    margin-left: 0;
+    border-radius: 24px;
+    background-color: var(--pad1);
+    color: var(--pad1-tinta);
+    font-size: 30px;
+    -unity-text-align: middle-center;
+}
+
+/* El título se alinea con el borde de las tarjetas, no al centro de la pantalla */
+.titulo--menu {
+    position: absolute;
+    top: 160px;
+    letter-spacing: -1px;
+}
+
+.titulo--juegos {
+    left: 216px;
+}
+
+.titulo--niveles {
+    left: 176px;
+}
+
+/* --- Tarjetas: el foco va en la envoltura (halo) y en la tarjeta (borde y fondo) --- */
+.envoltura {
+    padding: 14px;
+    border-radius: 58px;
+    transition-property: scale, background-color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.envoltura.foco {
+    background-color: var(--foco-halo);
+    scale: 1.07 1.07;
+}
+
+.tarjeta {
+    border-width: 4px;
+    border-bottom-width: 10px;
+    border-color: var(--tarjeta-borde);
+    border-bottom-color: var(--tarjeta-sombra);
+    border-radius: 44px;
+    background-color: var(--tarjeta);
+}
+
+.foco > .tarjeta {
+    border-width: 8px;
+    border-bottom-width: 14px;
+    border-color: var(--foco);
+    border-bottom-color: var(--foco-sombra);
+    background-color: var(--tarjeta-foco);
+}
+
+.tarjeta__icono {
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.tarjeta__nombre {
+    font-size: 44px;
+    white-space: normal;
+}
+
+/* El escenario: el color del juego, suave, detrás de su ícono */
+.escenario {
+    align-items: center;
+    justify-content: center;
+    transition-property: background-color;
+    transition-duration: 0.12s;
+}
+
+/* Como el "Start" de Wii U: solo en la tarjeta con foco */
+.jugar {
+    display: none;
+    height: 64px;
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-start;
+    padding-left: 12px;
+    padding-right: 28px;
+    border-radius: 32px;
+    background-color: var(--pad1);
+}
+
+.foco .jugar {
+    display: flex;
+}
+
+.jugar .unity-label {
+    margin-left: 12px;
+    font-size: 36px;
+    color: var(--pad1-tinta);
+}
+
+.jugar .icono {
+    -unity-background-image-tint-color: var(--pad1-tinta);
+}
+
+/* Lo que todavía no se puede elegir: apagado y sin foco */
+.pronto__etiqueta {
+    display: none;
+    align-self: flex-start;
+    margin-top: 18px;
+    padding-left: 24px;
+    padding-right: 24px;
+    height: 56px;
+    border-radius: 28px;
+    background-color: var(--tarjeta-borde);
+    font-size: 32px;
+    -unity-text-align: middle-center;
+}
+
+.pronto {
+    opacity: 0.45;
+}
+
+.pronto .pronto__etiqueta {
+    display: flex;
+}
+
+/* --- 2 · Elegir juego: 2 × 2 tarjetas de 720 × 280 --- */
+.grilla-juegos {
+    position: absolute;
+    left: 202px;
+    top: 276px;
+}
+
+.fila-juegos {
+    flex-direction: row;
+    margin-bottom: 12px;
+}
+
+.envoltura--derecha {
+    margin-left: 20px;
+}
+
+.tarjeta--juego {
+    width: 720px;
+    height: 280px;
+    flex-direction: row;
+}
+
+.tarjeta--juego .escenario {
+    width: 248px;
+    border-top-left-radius: 40px;
+    border-bottom-left-radius: 34px;
+}
+
+.foco > .tarjeta--juego .escenario {
+    border-top-left-radius: 36px;
+    border-bottom-left-radius: 30px;
+}
+
+.tarjeta--juego .tarjeta__icono {
+    width: 184px;
+    height: 184px;
+}
+
+.tarjeta--juego .tarjeta__cuerpo {
+    flex-grow: 1;
+    flex-shrink: 1;
+    justify-content: center;
+    padding-left: 36px;
+    padding-right: 28px;
+}
+
+/* Debajo del nombre: con qué gesto se juega y, con foco, "¡Jugar!" */
+.tarjeta__fila {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.tarjeta__fila .jugar {
+    margin-left: 14px;
+}
+
+.tarjeta__fila .pronto__etiqueta {
+    margin-top: 0;
+    margin-left: 14px;
+}
+
+/* Con qué gesto se juega: inclinar o latigazo */
+.gesto {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 32px;
+    background-color: var(--pozo);
+}
+
+.icono--gesto-tarjeta {
+    width: 36px;
+    height: 36px;
+}
+
+.icono--latigazo { background-image: url("../Iconos/UiSwing.svg"); }
+
+.juego--atrapa-lo-correcto .tarjeta__icono { background-image: url("../Iconos/JuegoAtrapa.svg"); }
+.juego--sigue-la-secuencia .tarjeta__icono { background-image: url("../Iconos/JuegoSecuencia.svg"); }
+.juego--corta-sin-fallar .tarjeta__icono { background-image: url("../Iconos/JuegoCorta.svg"); }
+.juego--equilibrio .tarjeta__icono { background-image: url("../Iconos/JuegoEquilibrio.svg"); }
+
+/* El color de cada juego, el mismo de su ícono; un poco más vivo con foco */
+.juego--atrapa-lo-correcto .escenario { background-color: rgba(245, 154, 62, 0.26); }
+.juego--sigue-la-secuencia .escenario { background-color: rgba(63, 158, 232, 0.26); }
+.juego--corta-sin-fallar .escenario { background-color: rgba(140, 124, 240, 0.26); }
+.juego--equilibrio .escenario { background-color: rgba(51, 192, 142, 0.26); }
+.juego--atrapa-lo-correcto.foco .escenario { background-color: rgba(245, 154, 62, 0.42); }
+.juego--sigue-la-secuencia.foco .escenario { background-color: rgba(63, 158, 232, 0.42); }
+.juego--corta-sin-fallar.foco .escenario { background-color: rgba(140, 124, 240, 0.42); }
+.juego--equilibrio.foco .escenario { background-color: rgba(51, 192, 142, 0.42); }
+
+/* --- 3 · Dificultad: tres tarjetas de 480 × 540; la velocidad se lee por flechas y color --- */
+.grilla-niveles {
+    position: absolute;
+    left: 162px;
+    top: 276px;
+    flex-direction: row;
+}
+
+.envoltura--nivel {
+    margin-left: 36px;
+}
+
+.tarjeta--nivel {
+    width: 480px;
+    height: 540px;
+    align-items: center;
+}
+
+.escenario--nivel {
+    align-self: stretch;
+    height: 330px;
+    border-top-left-radius: 40px;
+    border-top-right-radius: 40px;
+}
+
+.foco > .tarjeta--nivel .escenario--nivel {
+    border-top-left-radius: 36px;
+    border-top-right-radius: 36px;
+}
+
+.tarjeta--nivel .tarjeta__icono {
+    width: 232px;
+    height: 232px;
+}
+
+.tarjeta--nivel .tarjeta__nombre {
+    margin-top: 30px;
+    font-size: 52px;
+}
+
+.tarjeta__fila--nivel {
+    justify-content: center;
+    margin-top: 16px;
+}
+
+.tarjeta__fila--nivel .jugar {
+    margin-left: 0;
+}
+
+.con-record .tarjeta__fila--nivel .jugar {
+    margin-left: 14px;
+}
+
+.nivel--facil .tarjeta__icono { background-image: url("../Iconos/DificultadFacil.svg"); }
+.nivel--medio .tarjeta__icono { background-image: url("../Iconos/DificultadMedio.svg"); }
+.nivel--dificil .tarjeta__icono { background-image: url("../Iconos/DificultadDificil.svg"); }
+
+.nivel--facil .escenario { background-color: rgba(51, 192, 142, 0.26); }
+.nivel--medio .escenario { background-color: rgba(240, 180, 60, 0.26); }
+.nivel--dificil .escenario { background-color: rgba(140, 124, 240, 0.26); }
+.nivel--facil.foco .escenario { background-color: rgba(51, 192, 142, 0.42); }
+.nivel--medio.foco .escenario { background-color: rgba(240, 180, 60, 0.42); }
+.nivel--dificil.foco .escenario { background-color: rgba(140, 124, 240, 0.42); }
+
+/* El récord del jugador en esa dificultad (RF-17): solo si ya jugó, nunca un cero */
+.record {
+    display: none;
+    height: 64px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 12px;
+    padding-right: 22px;
+    border-radius: 32px;
+    background-color: var(--pozo);
+}
+
+.con-record .record {
+    display: flex;
+}
+
+.record__estrella {
+    width: 40px;
+    height: 40px;
+    background-image: url("../Iconos/Estrella.svg");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.record__puntos {
+    margin-left: 10px;
+    font-size: 34px;
+}
+
+/* Cerrada: apagada y con candado; el foco no llega (se abre con dos estrellas en la anterior) */
+/* Centrado sobre el ícono: escenario de 472 × 330 (480 menos los bordes de 4) */
+.candado {
+    display: none;
+    position: absolute;
+    left: 176px;
+    top: 105px;
+    width: 120px;
+    height: 120px;
+    align-items: center;
+    justify-content: center;
+    border-width: 4px;
+    border-color: var(--tarjeta-borde);
+    border-radius: 60px;
+    background-color: var(--pozo);
+}
+
+/* Se apagan el ícono, el color y el nombre; el candado queda nítido encima */
+.bloqueada .tarjeta__icono {
+    opacity: 0.3;
+}
+
+.bloqueada .tarjeta__nombre {
+    color: var(--texto-suave);
+}
+
+.nivel--medio.bloqueada .escenario,
+.nivel--dificil.bloqueada .escenario {
+    background-color: rgba(42, 91, 108, 0.35);
+}
+
+.bloqueada .candado {
+    display: flex;
+}
+
+.bloqueada .record {
+    display: none;
+}
+
+.icono--candado {
+    width: 60px;
+    height: 60px;
+    background-image: url("../Iconos/UiCandado.svg");
+}
+
+/* --- Abajo: cómo se usa el mando, en fichas sueltas --- */
+.pistas {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 54px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.pista {
+    height: 88px;
+    flex-direction: row;
+    align-items: center;
+    margin-left: 12px;
+    margin-right: 12px;
+    padding-left: 12px;
+    padding-right: 32px;
+    border-width: 3px;
+    border-color: var(--barra-borde);
+    border-radius: 44px;
+    background-color: var(--barra);
+}
+
+.pista__pozo {
+    width: 60px;
+    height: 60px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 30px;
+    background-color: var(--pozo);
+}
+
+.icono--ficha {
+    width: 36px;
+    height: 36px;
+}
+
+.pista .unity-label {
+    margin-left: 16px;
+    font-size: 34px;
+    -unity-font-definition: url("../Fuentes/Nunito-Bold.ttf");
+}
+
+.icono--pausa { background-image: url("../Iconos/UiPausa.svg"); }
+
+/* --- Indicador de música (RNF-06) --- */
+/* En una esquina libre, discreto y sin movimiento (CLAUDE.md §10). El código enciende
+   la clase indicador-musica--muteada según el estado del audio; el tamaño no cambia. */
+.indicador-musica {
+    position: absolute;
+    right: 72px;
+    bottom: 60px;
+    width: 88px;
+    height: 88px;
+    align-items: center;
+    justify-content: center;
+    border-width: 3px;
+    border-color: var(--barra-borde);
+    border-radius: 44px;
+    background-color: var(--barra);
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+
+.icono--musica {
+    width: 48px;
+    height: 48px;
+    background-image: url("../Iconos/UiMusica.svg");
+    -unity-background-image-tint-color: var(--texto);
+}
+
+/* Muteada: el ícono tachado y el conjunto más tenue, en el mismo lugar */
+.indicador-musica--muteada {
+    opacity: 0.55;
+}
+
+.indicador-musica--muteada .icono--musica {
+    background-image: url("../Iconos/UiMusicaOff.svg");
+    -unity-background-image-tint-color: var(--texto-suave);
+}
