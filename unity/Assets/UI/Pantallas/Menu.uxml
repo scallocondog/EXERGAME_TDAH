@@ -196,5 +196,12 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <!-- Indicador de música del menú (RNF-06): persiste en las tres pantallas y queda
+             quieto (CLAUDE.md §10: nada animado que no sirva al juego). El estado lo pone el
+             código encendiendo la clase de estado muteado; por defecto, música activa. -->
+        <ui:VisualElement name="musica" class="indicador-musica" picking-mode="Ignore">
+            <ui:VisualElement class="icono icono--musica" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

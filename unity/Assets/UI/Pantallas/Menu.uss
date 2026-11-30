@@ -230,10 +230,6 @@
 .juego--corta-sin-fallar.foco .escenario { background-color: rgba(140, 124, 240, 0.42); }
 .juego--equilibrio.foco .escenario { background-color: rgba(51, 192, 142, 0.42); }
 
-/* La píldora del juego elegido en Dificultad (Partida.uss solo trae Atrapa y Corta) */
-.juego--equilibrio .icono-juego { background-image: url("../Iconos/JuegoEquilibrio.svg"); }
-.juego--sigue-la-secuencia .icono-juego { background-image: url("../Iconos/JuegoSecuencia.svg"); }
-
 /* --- 3 · Dificultad: tres tarjetas de 480 × 540; la velocidad se lee por flechas y color --- */
 .grilla-niveles {
     position: absolute;
@@ -416,3 +412,39 @@
 }
 
 .icono--pausa { background-image: url("../Iconos/UiPausa.svg"); }
+
+/* --- Indicador de música (RNF-06) --- */
+/* En una esquina libre, discreto y sin movimiento (CLAUDE.md §10). El código enciende
+   la clase indicador-musica--muteada según el estado del audio; el tamaño no cambia. */
+.indicador-musica {
+    position: absolute;
+    right: 72px;
+    bottom: 60px;
+    width: 88px;
+    height: 88px;
+    align-items: center;
+    justify-content: center;
+    border-width: 3px;
+    border-color: var(--barra-borde);
+    border-radius: 44px;
+    background-color: var(--barra);
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+
+.icono--musica {
+    width: 48px;
+    height: 48px;
+    background-image: url("../Iconos/UiMusica.svg");
+    -unity-background-image-tint-color: var(--texto);
+}
+
+/* Muteada: el ícono tachado y el conjunto más tenue, en el mismo lugar */
+.indicador-musica--muteada {
+    opacity: 0.55;
+}
+
+.indicador-musica--muteada .icono--musica {
+    background-image: url("../Iconos/UiMusicaOff.svg");
+    -unity-background-image-tint-color: var(--texto-suave);
+}
