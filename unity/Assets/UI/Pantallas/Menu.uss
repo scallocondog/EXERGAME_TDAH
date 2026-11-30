@@ -418,8 +418,8 @@
    la clase indicador-musica--muteada según el estado del audio; el tamaño no cambia. */
 .indicador-musica {
     position: absolute;
-    right: 72px;
-    bottom: 60px;
+    right: 96px;
+    bottom: 96px;
     width: 88px;
     height: 88px;
     align-items: center;
