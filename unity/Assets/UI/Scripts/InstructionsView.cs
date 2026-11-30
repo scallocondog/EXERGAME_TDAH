@@ -16,6 +16,11 @@ namespace MoviMente.UI
         private const float HalfDriftPixels = 120f;
         private const float HalfDropPixels = 70f;
         private const float HalfTurnDegrees = 25f;
+        // Equilibrio: inclinación lenta; el pez se desliza siguiéndola.
+        private const float BalanceCycle = 3.2f;
+        private const float FishSlidePixels = 150f;
+        // Sigue la secuencia: tres movimientos y una pausa antes de repetir.
+        private const float SequenceCycle = 3.6f;
 
         private readonly VisualElement demo;
         private readonly VisualElement phone;
@@ -23,6 +28,8 @@ namespace MoviMente.UI
         private readonly VisualElement leftHalf;
         private readonly VisualElement rightHalf;
         private readonly VisualElement cut;
+        private readonly VisualElement fish;
+        private readonly VisualElement[] steps;
         private GestureDemo shown;
 
         public InstructionsView(VisualElement instructions)
@@ -33,6 +40,13 @@ namespace MoviMente.UI
             leftHalf = instructions.Q("demo-fruta-izquierda");
             rightHalf = instructions.Q("demo-fruta-derecha");
             cut = instructions.Q("demo-tajo");
+            fish = instructions.Q("demo-pez");
+            steps = new[]
+            {
+                instructions.Q("demo-paso-0"),
+                instructions.Q("demo-paso-1"),
+                instructions.Q("demo-paso-2"),
+            };
         }
 
         // Sin demostración conocida, la caja no se muestra: mejor nada que un gesto equivocado.
@@ -41,12 +55,19 @@ namespace MoviMente.UI
             shown = next;
             demo.style.display = next == GestureDemo.None ? DisplayStyle.None : DisplayStyle.Flex;
             demo.EnableInClassList("demo--swing", next == GestureDemo.Swing);
+            demo.EnableInClassList("demo--equilibrio", next == GestureDemo.Balance);
+            demo.EnableInClassList("demo--secuencia", next == GestureDemo.Sequence);
+            // El celular es compartido: lo dejo en reposo y cada Tick lo vuelve a animar.
+            phone.style.rotate = new Rotate(new Angle(0f, AngleUnit.Degree));
+            phone.style.translate = new Translate(0f, 0f);
         }
 
         public void Tick(float now)
         {
             if (shown == GestureDemo.Tilt) TickTilt(now);
             else if (shown == GestureDemo.Swing) TickSwing(now);
+            else if (shown == GestureDemo.Balance) TickBalance(now);
+            else if (shown == GestureDemo.Sequence) TickSequence(now);
         }
 
         // Un coseno da la ida y vuelta suave de la maqueta: arranca inclinado a la
@@ -56,6 +77,32 @@ namespace MoviMente.UI
             float wave = -Mathf.Cos(2f * Mathf.PI * now / CycleSeconds);
             phone.style.rotate = new Rotate(new Angle(TiltDegrees * wave, AngleUnit.Degree));
             basket.style.translate = new Translate(SlidePixels * wave, 0f);
+        }
+
+        // Equilibrio: el celular se inclina despacio y el pez se desliza siguiéndolo,
+        // con un leve vaivén vertical.
+        private void TickBalance(float now)
+        {
+            float wave = -Mathf.Cos(2f * Mathf.PI * now / BalanceCycle);
+            phone.style.rotate = new Rotate(new Angle(TiltDegrees * wave, AngleUnit.Degree));
+            float bob = 10f * Mathf.Sin(4f * Mathf.PI * now / BalanceCycle);
+            fish.style.translate = new Translate(FishSlidePixels * wave, bob);
+        }
+
+        // Sigue la secuencia: tres movimientos en orden (izquierda, arriba, derecha) y
+        // una pausa antes de repetir; cada ficha se enciende a su turno.
+        private void TickSequence(float now)
+        {
+            float p = Mathf.Repeat(now, SequenceCycle) / SequenceCycle;
+            int active = -1;
+            float lean = 0f;
+            float lift = 0f;
+            if (p < 0.22f) { active = 0; lean = -1f; }
+            else if (p < 0.44f) { active = 1; lift = -1f; }
+            else if (p < 0.66f) { active = 2; lean = 1f; }
+            for (int i = 0; i < steps.Length; i++) steps[i].EnableInClassList("activo", i == active);
+            phone.style.rotate = new Rotate(new Angle(TiltDegrees * 0.85f * lean, AngleUnit.Degree));
+            phone.style.translate = new Translate(0f, 26f * lift);
         }
 
         // La fruta sube a la franja, el celular da el latigazo, aparece el tajo, la

@@ -517,6 +517,88 @@
     opacity: 0;
 }
 
+/* Demostración de Equilibrio: el pez se desliza siguiendo la inclinación del celular (RF-14) */
+.demo .solo-equilibrio {
+    display: none;
+}
+
+.demo--equilibrio .solo-equilibrio {
+    display: flex;
+}
+
+.demo--equilibrio .solo-inclinar {
+    display: none;
+}
+
+.demo__pez {
+    position: absolute;
+    left: 486px;
+    top: 320px;
+    width: 128px;
+    height: 72px;
+    border-radius: 60px;
+    background-color: #33c08e;
+}
+
+/* La cola: un cuadrado girado que asoma por detrás del cuerpo */
+.demo__pez-cola {
+    position: absolute;
+    left: -24px;
+    top: 16px;
+    width: 40px;
+    height: 40px;
+    rotate: 45deg;
+    background-color: #33c08e;
+}
+
+.demo__pez-ojo {
+    position: absolute;
+    right: 26px;
+    top: 22px;
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    background-color: #0b1f26;
+}
+
+/* Demostración de Sigue la secuencia: las fichas se encienden en orden (RF-12) */
+.demo .solo-secuencia {
+    display: none;
+}
+
+.demo--secuencia .solo-secuencia {
+    display: flex;
+}
+
+.demo--secuencia .solo-inclinar {
+    display: none;
+}
+
+.demo__secuencia {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 54px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.demo__paso {
+    width: 64px;
+    height: 64px;
+    margin-left: 18px;
+    margin-right: 18px;
+    border-radius: 32px;
+    background-color: var(--pozo);
+    transition-property: background-color, scale;
+    transition-duration: 0.14s;
+}
+
+.demo__paso.activo {
+    background-color: var(--pad1);
+    scale: 1.18 1.18;
+}
+
 .instr__empezar {
     position: absolute;
     left: 0;

@@ -9,6 +9,10 @@ namespace MoviMente.UI
         Tilt,
         // Latigazo con el celular: la fruta de la franja se parte en dos.
         Swing,
+        // El celular repite una secuencia de movimientos que crece cada ronda.
+        Sequence,
+        // El celular se inclina despacio y un pez lo sigue.
+        Balance,
     }
 
     public readonly struct GameCard
@@ -34,9 +38,9 @@ namespace MoviMente.UI
         public static GameCard For(string id) => id switch
         {
             "atrapa-lo-correcto" => new GameCard("Atrapa lo correcto", "Inclina para mover la canasta", GestureDemo.Tilt),
-            "sigue-la-secuencia" => new GameCard("Sigue la secuencia", "Mira y repite los movimientos", GestureDemo.Tilt),
+            "sigue-la-secuencia" => new GameCard("Sigue la secuencia", "Mira y repite los movimientos", GestureDemo.Sequence),
             "corta-sin-fallar" => new GameCard("Corta sin fallar", "Corta las frutas, no las piedras", GestureDemo.Swing),
-            "equilibrio" => new GameCard("Equilibrio", "Inclina despacio para guiar a los peces", GestureDemo.Tilt),
+            "equilibrio" => new GameCard("Equilibrio", "Inclina despacio para guiar a los peces", GestureDemo.Balance),
             _ => new GameCard(id, "¡Prepárate!", GestureDemo.None),
         };
 

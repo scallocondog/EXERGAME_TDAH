@@ -63,6 +63,17 @@
                     <ui:VisualElement class="demo__boton" />
                 </ui:VisualElement>
                 <ui:VisualElement name="demo-canasta" class="demo__canasta solo-inclinar" />
+                <!-- Equilibrio (RF-14): el pez sigue la inclinación del celular -->
+                <ui:VisualElement name="demo-pez" class="demo__pez solo-equilibrio">
+                    <ui:VisualElement class="demo__pez-cola" />
+                    <ui:VisualElement class="demo__pez-ojo" />
+                </ui:VisualElement>
+                <!-- Sigue la secuencia (RF-12): las fichas marcan el orden a repetir -->
+                <ui:VisualElement name="demo-secuencia" class="demo__secuencia solo-secuencia">
+                    <ui:VisualElement name="demo-paso-0" class="demo__paso" />
+                    <ui:VisualElement name="demo-paso-1" class="demo__paso" />
+                    <ui:VisualElement name="demo-paso-2" class="demo__paso" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="instr__empezar">
                 <ui:VisualElement class="halo halo--accion foco">
