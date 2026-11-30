@@ -11,8 +11,20 @@ namespace MoviMente.Games.Equilibrio
         // Delante de los peces: la guía nunca queda tapada por la bandada.
         private const float GuideDepth = -0.4f;
 
-        // Mira hacia +Y; si falta, una cápsula.
+        [Header("Arte (opcional: si falta, se dibuja con primitivas)")]
+        [Tooltip("El pez, mirando hacia +Y. Se escala a Fish Size.")]
         [SerializeField] private GameObject fishModel;
+        [Tooltip("Fondo de la escena (río, algas, piedras), quieto y armado a la escala de la escena: " +
+                 "el campo va de x −6 a 6 y de y 0 a 7, y el fondo detrás de z = 1. Reemplaza el agua plana.")]
+        [SerializeField] private GameObject environmentModel;
+        [Tooltip("Boya o poste: va uno en cada borde de la abertura del aro. Se escala a Buoy Size.")]
+        [SerializeField] private GameObject buoyModel;
+        [Tooltip("La guía que mueve el celular (burbuja, luz). Se escala a Guide Size.")]
+        [SerializeField] private GameObject guideModel;
+        [SerializeField] private float buoySize = 0.45f;
+        [SerializeField] private float guideSize = 0.35f;
+
+        [Header("Partida")]
         [SerializeField] private Difficulty difficulty = Difficulty.Easy;
         [SerializeField] private float fieldHalfWidth = 6f;
         [SerializeField] private float fieldHeight = 7f;
@@ -55,10 +67,15 @@ namespace MoviMente.Games.Equilibrio
             openingMaterial = NewMaterial(lit, openingColor);
             alignedMaterial = NewMaterial(lit, alignedColor);
 
-            CreateShape(PrimitiveType.Cube, "Agua", NewMaterial(lit, waterColor), transform,
-                new Vector3(0f, fieldHeight / 2f, 1.5f), new Vector3(fieldHalfWidth * 2.4f, fieldHeight * 1.2f, 0.1f));
-            guide = CreateShape(PrimitiveType.Sphere, "Guía", NewMaterial(lit, guideColor), transform,
-                ToWorld(new Vec2(0f, EquilibrioRules.FlockLineY), GuideDepth), Vector3.one * 0.3f).transform;
+            if (environmentModel != null) ArtModels.Place(environmentModel, transform, "Ambiente");
+            else
+                CreateShape(PrimitiveType.Cube, "Agua", NewMaterial(lit, waterColor), transform,
+                    new Vector3(0f, fieldHeight / 2f, 1.5f), new Vector3(fieldHalfWidth * 2.4f, fieldHeight * 1.2f, 0.1f));
+            guide = guideModel != null
+                ? ArtModels.Fit(guideModel, transform, "Guía", guideSize)
+                : CreateShape(PrimitiveType.Sphere, "Guía", NewMaterial(lit, guideColor), transform,
+                    Vector3.zero, Vector3.one * 0.3f).transform;
+            guide.localPosition = ToWorld(new Vec2(0f, EquilibrioRules.FlockLineY), GuideDepth);
 
             difficulty = CoreSystems.Instance.TakeRequestedDifficulty(difficulty);
             CoreSystems.Instance.Runner.Begin(EquilibrioGame.CreateDefinition(onRulesCreated: Bind), difficulty,
@@ -134,13 +151,20 @@ namespace MoviMente.Games.Equilibrio
             root.transform.SetParent(transform, false);
             root.transform.localPosition = ToWorld(new Vec2(gate.X, gate.Y), 0.4f);
             float width = gate.HalfWidth * 2f * fieldHalfWidth;
+            // La abertura queda siempre: es la que se pinta de verde cuando la bandada está alineada.
             GameObject opening = CreateShape(PrimitiveType.Cube, "Abertura", openingMaterial, root.transform,
                 new Vector3(0f, 0f, 0.1f), new Vector3(width, 0.25f, 0.05f));
-            CreateShape(PrimitiveType.Sphere, "Boya izquierda", buoyMaterial, root.transform,
-                new Vector3(-width / 2f, 0f, 0f), Vector3.one * 0.35f);
-            CreateShape(PrimitiveType.Sphere, "Boya derecha", buoyMaterial, root.transform,
-                new Vector3(width / 2f, 0f, 0f), Vector3.one * 0.35f);
+            CreateBuoy("Boya izquierda", root.transform, -width / 2f);
+            CreateBuoy("Boya derecha", root.transform, width / 2f);
             gates.Add(gate.Id, new GateView { Root = root, Opening = opening.GetComponent<Renderer>() });
+        }
+
+        private void CreateBuoy(string objectName, Transform gate, float x)
+        {
+            Transform buoy = buoyModel != null
+                ? ArtModels.Fit(buoyModel, gate, objectName, buoySize)
+                : CreateShape(PrimitiveType.Sphere, objectName, buoyMaterial, gate, Vector3.zero, Vector3.one * 0.35f).transform;
+            buoy.localPosition = new Vector3(x, 0f, 0f);
         }
 
         // Si pasó, el aro queda verde un instante; si no, se va sin aviso (RNF-05).
@@ -159,30 +183,10 @@ namespace MoviMente.Games.Equilibrio
         private Vector3 ToWorld(Vec2 point, float depth) =>
             new Vector3(point.X * fieldHalfWidth, point.Y * fieldHeight, depth);
 
-        private Transform CreateFish(string objectName)
-        {
-            if (fishModel == null)
-            {
-                return CreateShape(PrimitiveType.Capsule, objectName, fishMaterial, transform, Vector3.zero,
-                    Vector3.one * fishSize * 0.5f).transform;
-            }
-
-            // Envuelve el modelo centrado y con su lado más largo igual a fishSize.
-            var holder = new GameObject(objectName);
-            holder.transform.SetParent(transform, false);
-            GameObject model = Instantiate(fishModel, holder.transform, false);
-            Renderer[] renderers = model.GetComponentsInChildren<Renderer>();
-            if (renderers.Length > 0)
-            {
-                Bounds bounds = renderers[0].bounds;
-                for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
-                float largest = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-                float scale = largest > 0f ? fishSize / largest : 1f;
-                model.transform.localScale *= scale;
-                model.transform.localPosition -= holder.transform.InverseTransformPoint(bounds.center) * scale;
-            }
-            return holder.transform;
-        }
+        private Transform CreateFish(string objectName) => fishModel != null
+            ? ArtModels.Fit(fishModel, transform, objectName, fishSize)
+            : CreateShape(PrimitiveType.Capsule, objectName, fishMaterial, transform, Vector3.zero,
+                Vector3.one * fishSize * 0.5f).transform;
 
         private static GameObject CreateShape(PrimitiveType type, string objectName, Material material, Transform parent,
             Vector3 position, Vector3 scale)
