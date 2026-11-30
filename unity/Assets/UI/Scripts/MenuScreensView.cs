@@ -1,10 +1,11 @@
-// RF-01, RF-08, RF-09, RF-17, CU-04, CU-05: el menú de la TV — sala, elegir juego y dificultad
+// RF-01, RF-08, RF-09, RF-17, RF-20, RNF-06, CU-04, CU-05: el menú de la TV — sala, elegir juego y dificultad
 using System.Collections.Generic;
 using MoviMente.Games;
 using MoviMente.Gestures;
 using MoviMente.Net;
 using MoviMente.Storage;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace MoviMente.UI
@@ -23,6 +24,8 @@ namespace MoviMente.UI
         private const string LockedClass = "bloqueada";
         private const string RecordClass = "con-record";
         private const string LightThemeClass = "tema-claro";
+        private const string ConnectedClass = "conectado";
+        private const string MutedClass = "indicador-musica--muteada";
         // Entrar a una pantalla: 220 ms, fundido y 24 px hacia arriba (docs/ux/sistema-visual.md §5).
         private const float EnterSeconds = 0.22f;
         private const float EnterRise = 24f;
@@ -31,6 +34,16 @@ namespace MoviMente.UI
 
         [Tooltip("Tema A, claro: para proyector en una sala muy iluminada. Sin marcar, B oscuro.")]
         [SerializeField] private bool lightTheme;
+        [Tooltip("La música del menú. Vacío: se busca un AudioSource en este mismo objeto.")]
+        [SerializeField] private AudioSource music;
+
+        // Se recuerda al volver al menú desde un juego. El mando todavía no tiene botón de
+        // música (sería un cambio de protocolo): por ahora se silencia con la tecla M en la PC.
+        private static bool musicMuted;
+
+        // Sin recarga de dominio al entrar a Play, el static sobreviviría entre corridas.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetMusic() => musicMuted = false;
 
         private readonly ScoreStore scores = new ScoreStore(new PlayerPrefsScorePreferences());
         private readonly List<VisualElement> gameCards = new List<VisualElement>();
@@ -44,6 +57,9 @@ namespace MoviMente.UI
         private VisualElement roomScreen;
         private VisualElement gamesScreen;
         private VisualElement difficultyScreen;
+        private VisualElement pad1Pill;
+        private VisualElement pad2Pill;
+        private VisualElement musicIndicator;
         private RoomView room;
         private FocusList gameFocus;
         private FocusList levelFocus;
@@ -61,7 +77,12 @@ namespace MoviMente.UI
             roomScreen = root.Q("sala");
             gamesScreen = root.Q("juegos");
             difficultyScreen = root.Q("dificultad");
+            pad1Pill = root.Q("mando-1");
+            pad2Pill = root.Q("mando-2");
+            musicIndicator = root.Q("musica");
             room = new RoomView(roomScreen);
+            if (music == null) music = GetComponent<AudioSource>();
+            ApplyMusic();
 
             core = CoreSystems.Instance;
             if (core == null)
@@ -101,9 +122,27 @@ namespace MoviMente.UI
             // pausa" encima del botón: "playing" es el valor del protocolo que la quita.
             if (connected && !padWasConnected) core.Connection.SendState(MenuSlot, PadScreenState.Playing);
             padWasConnected = connected;
+            // Barra superior: cada píldora se enciende con su mando conectado (RF-20).
+            pad1Pill?.EnableInClassList(ConnectedClass, connected);
+            pad2Pill?.EnableInClassList(ConnectedClass, core.Connection.Link.IsPadConnected(2));
+            if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame) ToggleMusic();
+
             float now = Time.unscaledTime;
             Show(connected ? menuScreen : MenuScreen.Room, now);
             PaintEnter(now);
+        }
+
+        // RNF-06: silenciar o volver a encender la música del menú; el indicador lo muestra.
+        public void ToggleMusic()
+        {
+            musicMuted = !musicMuted;
+            ApplyMusic();
+        }
+
+        private void ApplyMusic()
+        {
+            if (music != null) music.mute = musicMuted;
+            musicIndicator?.EnableInClassList(MutedClass, musicMuted);
         }
 
         // Las tarjetas de juego que existen reciben foco, en el orden en que se ven.

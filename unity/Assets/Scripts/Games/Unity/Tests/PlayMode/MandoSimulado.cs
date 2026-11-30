@@ -44,7 +44,7 @@ namespace MoviMente.Games.Tests
             Assert.Fail("ServerConnection no dejó de reintentar");
         }
 
-        public void Connect() => Receive("{\"t\":\"pad_state\",\"slot\":1,\"value\":\"connected\"}");
+        public void Connect(int slot = Slot) => Receive($"{{\"t\":\"pad_state\",\"slot\":{slot},\"value\":\"connected\"}}");
 
         public void Press(string action) => Receive($"{{\"t\":\"button\",\"slot\":{Slot},\"action\":\"{action}\"}}");
 
