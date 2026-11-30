@@ -103,6 +103,14 @@
     background-image: url("../Iconos/JuegoCorta.svg");
 }
 
+.juego--sigue-la-secuencia .icono-juego {
+    background-image: url("../Iconos/JuegoSecuencia.svg");
+}
+
+.juego--equilibrio .icono-juego {
+    background-image: url("../Iconos/JuegoEquilibrio.svg");
+}
+
 .estrella {
     flex-shrink: 0;
     background-image: url("../Iconos/Estrella.svg");
