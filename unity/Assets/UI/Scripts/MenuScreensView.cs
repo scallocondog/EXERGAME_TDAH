@@ -1,4 +1,4 @@
-// RF-01, RF-08, RF-09, RF-17, RF-20, RNF-06, CU-04, CU-05: el menú de la TV — sala, elegir juego y dificultad
+// RF-01, RF-08, RF-09, RF-17, RF-20, RNF-06, CU-04, CU-05: menú de la TV con mira continua, sala, juego y dificultad
 using System.Collections.Generic;
 using MoviMente.Games;
 using MoviMente.Gestures;
@@ -36,6 +36,14 @@ namespace MoviMente.UI
         [SerializeField] private bool lightTheme;
         [Tooltip("La música del menú. Vacío: se busca un AudioSource en este mismo objeto.")]
         [SerializeField] private AudioSource music;
+        [Tooltip("Usar la mira continua del Mando 1 para elegir las tarjetas del menú.")]
+        [SerializeField] private bool punteroActivo = true;
+        [Tooltip("Sensibilidad de la mira a la inclinación del mando.")]
+        [SerializeField] private float punteroSensibilidad = 1f;
+        [Tooltip("Rapidez de seguimiento de la mira por segundo. Mayor valor: sigue más rápido.")]
+        [SerializeField] private float punteroSuavizado = 12f;
+        [Tooltip("Invertir el movimiento vertical de la mira; la Y de la pantalla crece hacia abajo.")]
+        [SerializeField] private bool punteroInvertirY = false;
 
         // Se recuerda al volver al menú desde un juego. El mando todavía no tiene botón de
         // música (sería un cambio de protocolo): por ahora se silencia con la tecla M en la PC.
@@ -54,6 +62,8 @@ namespace MoviMente.UI
         private VisualElement entering;
         private GameMenu menu;
         private VisualElement root;
+        private VisualElement reticula;
+        private Vector2 punteroPosicion;
         private VisualElement roomScreen;
         private VisualElement gamesScreen;
         private VisualElement difficultyScreen;
@@ -73,6 +83,15 @@ namespace MoviMente.UI
         private void OnEnable()
         {
             root = GetComponent<UIDocument>().rootVisualElement.Q("raiz");
+            reticula = new VisualElement { pickingMode = PickingMode.Ignore };
+            reticula.AddToClassList("puntero");
+            // USS no tiene box-shadow: un aro exterior tenue hace la sombra sin animación.
+            var sombra = new VisualElement { pickingMode = PickingMode.Ignore };
+            sombra.AddToClassList("puntero__sombra");
+            reticula.Add(sombra);
+            reticula.style.display = DisplayStyle.None;
+            root.Add(reticula);
+            punteroPosicion = new Vector2(0.5f, 0.5f);
             root.EnableInClassList(LightThemeClass, lightTheme);
             roomScreen = root.Q("sala");
             gamesScreen = root.Q("juegos");
@@ -110,6 +129,8 @@ namespace MoviMente.UI
                 core.PadInput.ButtonPressed -= OnButton;
             }
             room?.Unbind();
+            reticula?.RemoveFromHierarchy();
+            reticula = null;
             core = null;
             shown = MenuScreen.None;
         }
@@ -130,6 +151,47 @@ namespace MoviMente.UI
             float now = Time.unscaledTime;
             Show(connected ? menuScreen : MenuScreen.Room, now);
             PaintEnter(now);
+
+            if (!punteroActivo || !connected || !core.PadInput.IsCalibrated(MenuSlot))
+            {
+                reticula.style.display = DisplayStyle.None;
+                return;
+            }
+
+            Vector2 objetivo = ScreenPointer.Target(core.PadInput.GetTilt(MenuSlot), punteroSensibilidad, punteroInvertirY);
+            punteroPosicion = ScreenPointer.Smooth(punteroPosicion, objetivo, punteroSuavizado, Time.unscaledDeltaTime);
+            Rect bounds = root.worldBound;
+            var posicion = new Vector2(punteroPosicion.x * bounds.width, punteroPosicion.y * bounds.height);
+            reticula.style.left = posicion.x - 32f;
+            reticula.style.top = posicion.y - 32f;
+            reticula.style.display = DisplayStyle.Flex;
+
+            List<VisualElement> cards;
+            FocusList focus;
+            if (shown == MenuScreen.Games)
+            {
+                cards = gameCards;
+                focus = gameFocus;
+            }
+            else if (shown == MenuScreen.Difficulty)
+            {
+                cards = levelCards;
+                focus = levelFocus;
+            }
+            else return;
+
+            Vector2 centro = bounds.position + posicion;
+            for (int i = 0; i < focus.Count; i++)
+            {
+                if (!cards[i].worldBound.Contains(centro)) continue;
+                if (i != focus.Index)
+                {
+                    focus.Reset(i);
+                    Paint(cards, focus);
+                    core.Connection.SendHaptic(MenuSlot, TapPattern);
+                }
+                break;
+            }
         }
 
         // RNF-06: silenciar o volver a encender la música del menú; el indicador lo muestra.
@@ -201,6 +263,9 @@ namespace MoviMente.UI
 
         private void OnGesture(GestureEvent gesture)
         {
+            // Con la mira activa, el puntero manda; pero sin calibrar aún no hay mira,
+            // así que los gestos discretos siguen de respaldo hasta que el mando calibre.
+            if (punteroActivo && core != null && core.PadInput.IsCalibrated(MenuSlot)) return;
             if (gesture.Slot != MenuSlot) return;
             List<VisualElement> cards;
             FocusList focus;
