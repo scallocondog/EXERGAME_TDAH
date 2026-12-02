@@ -26,3 +26,8 @@
 	• Twitter:   twitter.com/KenneyNL
 	• Instagram: instagram.com/kenney_nl
 	• Mastodon:  mastodon.gamedev.place/@kenney
+
+Nature Kit - Kenney
+Source: https://kenney.nl/assets/nature-kit
+License: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+Pieces: tree_oak, tree_fat, tree_detailed, tree_default, plant_bush, plant_bushLarge, grass, grass_large.

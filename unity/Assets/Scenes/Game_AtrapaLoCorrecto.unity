@@ -210,6 +210,7 @@ MonoBehaviour:
   - {fileID: 6085847102903875556, guid: e763dfbfb26fa2243810463eb8e614a0, type: 3}
   - {fileID: 431193623298508355, guid: 239e237e895f473429a5288d342017fc, type: 3}
   basketModel: {fileID: 8354691097661098416, guid: 7d270c081efee6841b9ce38406717786, type: 3}
+  environmentModel: {fileID: 3424675205176829013, guid: ed64bbb253672264e8a45ae686e54c20, type: 3}
   difficulty: 0
   fieldHalfWidth: 6
   fieldHeight: 7
