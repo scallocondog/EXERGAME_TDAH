@@ -467,3 +467,30 @@
     background-image: url("../Iconos/UiMusicaOff.svg");
     -unity-background-image-tint-color: var(--texto-suave);
 }
+
+/* RF-08: mira del puntero del menú */
+.puntero {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border-width: 4px;
+    border-color: rgba(224, 236, 240, 0.85);
+    background-color: rgba(224, 236, 240, 0.08);
+}
+
+.puntero__sombra {
+    position: absolute;
+    left: -12px;
+    top: -12px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border-width: 8px;
+    border-color: rgba(0, 0, 0, 0.12);
+}
+
+.tema-claro .puntero {
+    border-color: rgba(54, 74, 84, 0.85);
+    background-color: rgba(54, 74, 84, 0.06);
+}
