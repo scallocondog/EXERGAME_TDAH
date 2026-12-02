@@ -17,6 +17,13 @@ PALETA = [
     ("piedra", "#A3A19B"), ("piedra_osc", "#7F7D78"), ("oro", "#F7C843"), ("oro_osc", "#D3961C"),
     ("gema", "#4FC0FF"), ("gema_osc", "#1F7BE0"), ("rojo", "#E8343B"), ("amarillo", "#FFD43F"),
     ("gris_claro", "#D9DEE2"), ("gris", "#9AA5AE"), ("cristal", "#E9FBFF"), ("cristal_osc", "#9FD8EE"),
+    # Ambiente: apagados, para que el fondo no compita con las piezas (RNF-05).
+    ("copa", "#7DBF5E"), ("copa_osc", "#5A9E48"), ("tronco", "#8B5E3C"), ("colina", "#A6CF7E"),
+    ("colina_osc", "#8DBD68"), ("rosa", "#F5AFC2"), ("rosa_osc", "#E48FA8"), ("madera", "#C4935F"),
+    ("madera_osc", "#A0723F"), ("marmol", "#F1EBDD"), ("marmol_osc", "#D6CCB7"), ("teja", "#B96A58"),
+    ("teja_osc", "#97503F"), ("arena", "#EAD9AC"), ("arena_osc", "#D2BC8B"), ("coral", "#E5948A"),
+    ("coral_osc", "#CC776E"), ("lila", "#B6A2D6"), ("lila_osc", "#9883BD"), ("alga", "#76A657"),
+    ("alga_osc", "#5A8842"), ("roca", "#9A958B"), ("roca_osc", "#7B766D"), ("agua", "#24767A"),
 ]
 COLUMNAS = 8
 CELDA = 16

@@ -300,7 +300,7 @@ MonoBehaviour:
   - {fileID: 774994928315316991, guid: 5147252472220134db3330fd359733da, type: 3}
   - {fileID: 1453261315544141793, guid: a9cc1447f9f89c44480a57fe48d9890d, type: 3}
   basketModel: {fileID: 7163542212603505810, guid: 0990f4c42dcc428478d4d34c1eccc47f, type: 3}
-  environmentModel: {fileID: 3424675205176829013, guid: ed64bbb253672264e8a45ae686e54c20, type: 3}
+  environmentModel: {fileID: 6099878173629017345, guid: 88b02d72c576c3d4aa06d9141cd2c65f, type: 3}
   groundY: -0.15
   difficulty: 0
   fieldHalfWidth: 6
