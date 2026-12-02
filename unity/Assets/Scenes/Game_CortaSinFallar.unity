@@ -240,10 +240,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MoviMente.Games.CortaSinFallar.Unity::MoviMente.Games.CortaSinFallar.CortaView
   fruitModels:
-  - {fileID: 4041269467150759699, guid: eba9853ff2121d843a6b689d51a38862, type: 3}
-  - {fileID: 6085847102903875556, guid: e763dfbfb26fa2243810463eb8e614a0, type: 3}
-  - {fileID: 431193623298508355, guid: 239e237e895f473429a5288d342017fc, type: 3}
-  forbiddenModel: {fileID: 2304909314587463729, guid: a0e438371a53f804c85dd338d032a5bd, type: 3}
+  - {fileID: 5851379918243667566, guid: 3c1803f61c3ed6048aae154363b76865, type: 3}
+  - {fileID: 774994928315316991, guid: 5147252472220134db3330fd359733da, type: 3}
+  - {fileID: 1453261315544141793, guid: a9cc1447f9f89c44480a57fe48d9890d, type: 3}
+  forbiddenModel: {fileID: 1733526621497447445, guid: c55dc873ae051a74bbe040faadb0576a, type: 3}
   environmentModel: {fileID: 7980956217403758104, guid: ec271d5ac648d98488ba3d839ea3e679, type: 3}
   difficulty: 0
   fieldHalfWidth: 6
