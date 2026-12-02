@@ -1,0 +1,23 @@
+	Equilibrio - selected Kenney models
+
+	Created/distributed by Kenney (www.kenney.nl)
+
+			------------------------------
+
+	Boya.fbx = mushroom_tanTall.fbx from Kenney "Nature Kit"
+	Source: https://kenney.nl/assets/nature-kit
+	License: Creative Commons Zero, CC0 1.0
+
+	Guia.fbx = jewel.fbx from Kenney "Platformer Kit"
+	Source: https://kenney.nl/assets/platformer-kit
+	License: Creative Commons Zero, CC0 1.0
+
+	https://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate: https://kenney.nl/donate

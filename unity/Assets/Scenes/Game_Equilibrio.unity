@@ -164,6 +164,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MoviMente.Games.Equilibrio.Unity::MoviMente.Games.Equilibrio.EquilibrioView
   fishModel: {fileID: 5381249911835940322, guid: 55363c74a9ec61b48b04756758c8a28b, type: 3}
+  buoyModel: {fileID: 6164461625344000685, guid: 24fa711926af41547be1837d79f706eb, type: 3}
+  guideModel: {fileID: 6994543310911164052, guid: 975d4e8addc53a64ba1a44d3bac63e4c, type: 3}
   difficulty: 0
   fieldHalfWidth: 6
   fieldHeight: 7
