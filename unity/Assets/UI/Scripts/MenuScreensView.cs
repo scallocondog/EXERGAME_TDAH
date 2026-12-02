@@ -263,7 +263,9 @@ namespace MoviMente.UI
 
         private void OnGesture(GestureEvent gesture)
         {
-            if (punteroActivo) return;
+            // Con la mira activa, el puntero manda; pero sin calibrar aún no hay mira,
+            // así que los gestos discretos siguen de respaldo hasta que el mando calibre.
+            if (punteroActivo && core != null && core.PadInput.IsCalibrated(MenuSlot)) return;
             if (gesture.Slot != MenuSlot) return;
             List<VisualElement> cards;
             FocusList focus;
