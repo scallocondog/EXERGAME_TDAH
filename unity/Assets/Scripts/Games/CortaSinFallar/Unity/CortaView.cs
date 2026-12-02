@@ -62,11 +62,13 @@ namespace MoviMente.Games.CortaSinFallar
             float bandTop = CortaSinFallarRules.BandHigh * fieldHeight;
             bandCenterY = (bandBottom + bandTop) / 2f;
             bandHeight = bandTop - bandBottom;
-            CreateBlock("Zona de corte", bandMaterial,
+            Transform band = CreateBlock("Zona de corte", bandMaterial,
                 new Vector3(0f, bandCenterY, 1f), new Vector3(fieldHalfWidth * 2.3f, bandHeight, 0.1f));
+            ArtModels.NoShadows(band.gameObject);
             // El puntero va pegado delante de la franja y detrás de las frutas.
             pointer = CreateBlock("Puntero", NewMaterial(lit, pointerColor),
                 new Vector3(0f, bandCenterY, 0.9f), new Vector3(1f, bandHeight, 0.05f));
+            ArtModels.NoShadows(pointer.gameObject);
 
             effects = GetComponent<CortaEffects>();
             if (effects == null) effects = gameObject.AddComponent<CortaEffects>();
@@ -134,6 +136,7 @@ namespace MoviMente.Games.CortaSinFallar
                 : CreateItem(forbiddenModel, PrimitiveType.Cube, forbiddenMaterial, $"Prohibido {target.Id}");
             view.transform.localScale = Vector3.one * itemSize;
             view.transform.localPosition = ToWorld(target.Position);
+            ArtModels.NoShadows(view);
             views.Add(target.Id, view);
         }
 
