@@ -1,0 +1,20 @@
+MoviMente - modelos originales del proyecto
+
+Todos los FBX de esta carpeta y la textura ../Texturas/Paleta.png son originales:
+se generan con Blender 5.1 a partir de los scripts de ../Fuente~/ (la carpeta con
+"~" no la importa Unity):
+
+	Fuente~/comun.py     utilidades y la paleta de colores (Paleta.png)
+	Fuente~/piezas.py    piezas de juego: Naranja, Uvas, PezCaricatura, CanastaMimbre,
+	                     PiedraRedonda, FlechaRedonda, PlacaRedonda, GiroRedondo,
+	                     GemaGuia, AroDorado, PezArriba
+	Fuente~/ambiente.py  kit de ambiente: ArbolRedondo, Cerezo, Arbusto, Flores, Roca,
+	                     Cerca, Colina, Columna, Fronton, Plataforma, Pagoda, Terraza,
+	                     CoralRama, CoralRamaLila, CoralCerebro, CoralCerebroLila, Alga,
+	                     RocaArrecife, BancoArena
+
+No incluyen modelos, texturas ni otro contenido de terceros (ni Kenney, ni Quaternius,
+ni Asset Store). Para regenerarlos:
+
+	blender -b --factory-startup --python Fuente~/piezas.py -- <Modelos> <Texturas/Paleta.png> <carpeta de previas>
+	blender -b --factory-startup --python Fuente~/ambiente.py -- <Modelos> <Texturas/Paleta.png> <carpeta de previas>
