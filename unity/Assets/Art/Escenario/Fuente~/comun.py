@@ -21,7 +21,7 @@ PALETA = [
     ("copa", "#7DBF5E"), ("copa_osc", "#5A9E48"), ("tronco", "#8B5E3C"), ("colina", "#A6CF7E"),
     ("colina_osc", "#8DBD68"), ("rosa", "#F5AFC2"), ("rosa_osc", "#E48FA8"), ("madera", "#C4935F"),
     ("madera_osc", "#A0723F"), ("marmol", "#F1EBDD"), ("marmol_osc", "#D6CCB7"), ("teja", "#B96A58"),
-    ("teja_osc", "#97503F"), ("arena", "#EAD9AC"), ("arena_osc", "#D2BC8B"), ("coral", "#E5948A"),
+    ("teja_osc", "#97503F"), ("arena", "#D2BE90"), ("arena_osc", "#B9A374"), ("coral", "#E5948A"),
     ("coral_osc", "#CC776E"), ("lila", "#B6A2D6"), ("lila_osc", "#9883BD"), ("alga", "#76A657"),
     ("alga_osc", "#5A8842"), ("roca", "#9A958B"), ("roca_osc", "#7B766D"), ("agua", "#24767A"),
 ]
