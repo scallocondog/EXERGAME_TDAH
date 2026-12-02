@@ -324,55 +324,99 @@ tinte de la imagen. La maqueta los lleva copiados en línea en `index.html` con
 `currentColor`, porque las máscaras CSS con archivos no cargan al abrirla con
 doble clic.
 
-### Modelos de Atrapa lo correcto (RF-11)
+### Modelos de los minijuegos (RF-11 a RF-14)
 
-`unity/Assets/Art/AtrapaLoCorrecto/Modelos/`, del [Food Kit 2.0 de
-Kenney](https://kenney.nl/assets/food-kit), licencia CC0 (`License.txt` al lado).
+Todos están en `unity/Assets/Art/Escenario/` y los comparten los cuatro minijuegos.
+Son **originales del proyecto**: salen de los scripts de Blender de `Fuente~/`
+(Unity no importa las carpetas con `~`), sin contenido de terceros. El origen queda
+anotado en `Modelos/License.txt`.
 
-| Categoría | Modelo | Color | Silueta |
+| Dónde | Qué hay |
+| --- | --- |
+| `Fuente~/comun.py` | Utilidades de modelado y la paleta (`PALETA`) |
+| `Fuente~/piezas.py` | Las 11 piezas de juego |
+| `Fuente~/ambiente.py` | El kit de ambiente: 19 piezas para armar fondos |
+| `Modelos/` | Los FBX exportados y `License.txt` |
+| `Texturas/Paleta.png` | La única textura de los modelos: 8 × 8 celdas de 16 px, una por color de la paleta |
+| `Texturas/Cielo_*.png` | El cielo quieto de Atrapa, Corta y Secuencia |
+| `Materiales/` | `Paleta.mat` (todos los modelos menos la gema guía), `Paleta_Brillo.mat` (la gema), cielos, suelos, `Pizarra.mat` y `Agua.mat` |
+| `Prefabs/` | Un prefab por pieza de juego y los cuatro fondos armados |
+| `Prefabs/Kit/` | Un prefab por pieza del kit |
+
+**Piezas de juego.** Cada una se distingue por la silueta **y** por el color,
+nunca solo por el color (RNF-06).
+
+| Minijuego | Campo | Prefab | Color | Silueta |
+| --- | --- | --- | --- | --- |
+| Atrapa y Corta | categoría / fruta 0 | `Naranja` | naranja | redonda, con hoja |
+| Atrapa y Corta | categoría / fruta 1 | `PezCaricatura` | azul | pez de perfil, alargado |
+| Atrapa y Corta | categoría / fruta 2 | `Uvas` | morado | racimo |
+| Atrapa | *Basket Model* | `CanastaMimbre` | mimbre | cuenco tejido con borde trenzado |
+| Corta | *Forbidden Model* | `PiedraRedonda` | gris cálido | roca redondeada y facetada, sin puntas (RNF-05) |
+| Secuencia | *Arrow Pad Model* | `FlechaRedonda` | blanca | flecha gruesa y redondeada |
+| Secuencia | *Pad Plate Model* | `PlacaRedonda` | el de su dirección | placa de botón redondeada |
+| Secuencia | *Swing Pad Model* | `GiroRedondo` | blanca | flecha circular (solo en difícil) |
+| Secuencia | *Step Model* | `SigueLaSecuencia/Prefabs/Step` | el de su estado | ficha de progreso (la de antes) |
+| Equilibrio | *Fish Model* | `PezArriba` | azul | pez visto desde arriba |
+| Equilibrio | *Guide Model* | `GemaGuia` | cristal claro, con brillo | gema tallada |
+| Equilibrio | *Buoy Model* | `AroDorado` | dorado | aro, uno en cada borde de la abertura |
+
+La gema guía es casi blanca a propósito: en celeste se perdía entre los peces
+azules. La barra de la abertura del aro es blanca (`#f3f8f9`, *Opening Color*) y ni
+la guía ni los aros proyectan sombra: sobre el agua, la sombra parecía un segundo
+aro.
+
+**Fondos.** Uno por escena, en el campo *Environment Model*:
+
+| Escena | Prefab | Qué tiene | Ajustes de la escena |
 | --- | --- | --- | --- |
-| 0 | `Naranja.fbx` | naranja | redonda |
-| 1 | `Pez.fbx` | azul grisáceo | alargada |
-| 2 | `Uvas.fbx` | lila | racimo |
-| Canasta | `Canasta.fbx` | blanca | cuenco |
+| Atrapa | `Huerto_Atrapa` | Colinas, árboles al fondo y a los lados, cerca blanca solo a los lados, flores, arbustos y rocas en las esquinas de abajo | *Item Size* 1,2; *Ground Y* −0,15 |
+| Corta | `Jardin_Corta` | Terraza con baranda detrás del campo, seto, cerezos, pagoda a la derecha y colinas | *Item Size* 1,3 |
+| Equilibrio | `Arrecife_Equilibrio` | Visto desde arriba: agua turquesa oscura (`#24767a`), bancos de arena y corales a los dos lados | *Guide Size* 0,6; *Buoy Size* 0,7 |
+| Secuencia | `Templo_Secuencia` | Pizarra detrás del tablero, plataforma, dos columnas, frontón; árboles y colinas al fondo | — |
 
-Cada categoría se distingue por la silueta **y** por el color, nunca solo por el
-color (RNF-06). Los cuatro comparten la textura `Textures/colormap.png`.
+Reglas para armar o tocar un fondo:
 
-La escena no usa los FBX directo sino los prefabs de `AtrapaLoCorrecto/Prefabs/`,
-que les ponen la orientación: el pez viene de fábrica con el largo hacia la
-cámara y va girado 90° para verse de costado. Si un modelo se ve mal desde la
-TV, se corrige en su prefab, sin tocar código. `AtrapaView` los centra y los
-lleva al mismo tamaño que las formas primitivas, que siguen de respaldo si falta
-algún modelo.
+- Lo que decora va en los bordes del cuadro. Dentro del rectángulo del campo
+  (x −6 a 6, y 0 a 7) nada queda delante de z = 0.
+- Las dos esquinas de arriba quedan libres: ahí van las píldoras del HUD.
+- Ninguna pieza del fondo repite el color o la silueta de una pieza de juego. En
+  Equilibrio los corales y las algas son salmón, lila y verde, y la arena
+  termina antes de donde pueden llegar los aros y el pez.
+- Nada se mueve ni brilla en bucle, y no hay rojos de alarma (RNF-05).
+- Para saber si algo se ve o queda tapado, `Camera.WorldToViewportPoint`: lo
+  que importa es el cuadro de la TV, no la vista de la escena.
+- Equilibrio se ve desde arriba: las piezas del kit se acuestan con
+  `Quaternion.AngleAxis(giro, Vector3.forward) * Quaternion.Euler(-90, 0, 0)`.
 
-### Modelos de Corta sin fallar (RF-13)
+### Cómo agregar o cambiar un modelo
 
-Las frutas son las mismas de Atrapa lo correcto. Lo prohibido es una piedra, en
-`unity/Assets/Art/CortaSinFallar/`:
+1. Solo modelos originales o con licencia CC0 (Kenney, Quaternius); CC-BY, con
+   el crédito en el `License.txt`. El repo es público: nada del Asset Store ni
+   sin licencia clara.
+2. El mismo estilo que lo que ya hay: low-poly redondeado, colores planos y
+   suaves de la paleta, sin texturas de detalle.
+3. Distinguible a 3 m por silueta **y** color, nada amenazante y un FBX liviano.
+4. **Si es original**, se agrega una función en `piezas.py` o `ambiente.py` y se
+   exporta desde `unity/Assets/Art/Escenario`:
 
-| Qué | Modelo | Color | Silueta |
-| --- | --- | --- | --- |
-| Prohibido | `Modelos/Piedra.fbx` (`stone_largeD` del [Nature Kit de Kenney](https://kenney.nl/assets/nature-kit), CC0) | gris cálido `#a39e96` | bloque redondeado |
+   ```
+   blender -b --factory-startup --python Fuente~/piezas.py -- Modelos Texturas/Paleta.png <carpeta de previas>
+   blender -b --factory-startup --python Fuente~/ambiente.py -- Modelos Texturas/Paleta.png <carpeta de previas>
+   ```
 
-El kit trae la piedra en celeste helado, que se confundía con el pez y con los
-celestes de la interfaz. Por eso el prefab `Prefabs/Piedra.prefab` le pone el
-material `Materiales/Piedra.mat` (URP Lit, gris cálido, casi mate): contrasta con
-el fondo petróleo y no se parece a ninguna fruta. Es un bloque sin puntas: lo que
-no se corta no tiene que parecer una amenaza (RNF-05). Va en el campo *Forbidden
-Model* de `CortaView`, en la escena `Game_CortaSinFallar`; el cubo gris sigue de
-respaldo.
-
-### Cómo agregar un modelo
-
-1. Solo licencias CC0 (Kenney, Quaternius) o CC-BY con el crédito en el
-   `License.txt`: el repo es público. Nada del Asset Store ni sin licencia clara.
-2. El mismo estilo que lo que ya hay: low-poly, colores planos y suaves.
-3. Distinguible a 3 m por silueta **y** color; nada amenazante; FBX liviano.
-4. El FBX en `Art/<Minijuego>/Modelos/` con su `License.txt`, un prefab en
-   `Art/<Minijuego>/Prefabs/` que corrija orientación y color, y el prefab en el
-   campo de la vista del minijuego. Sin tocar código.
-5. Una fila en la tabla de esta sección.
+   Cada script reexporta todos sus FBX: se commitean solo los que cambiaron (los
+   demás, `git checkout`) y se borra `Fuente~/__pycache__`. Los colores nuevos van
+   **al final** de `PALETA`: cada color es una celda de `Paleta.png` según su
+   posición, y uno metido en el medio cambia el color de todos los modelos ya
+   exportados. Ejes: la +Y de Blender queda como −Z en Unity (mirando a la
+   cámara), la X como −X y la Z como Y.
+5. **Si viene de un kit CC0**, va en su propia carpeta (por ejemplo
+   `Art/Kits/<Kit>/`) con el `License.txt` del kit al lado, no en
+   `Escenario/Modelos/`, cuya nota dice que todo lo de ahí es original.
+6. Un prefab que corrija orientación, escala y material, y el prefab en el campo
+   de la vista. Sin tocar código, salvo que haga falta un campo nuevo.
+7. Una fila en las tablas de esta sección.
 
 ### Campos de arte de cada escena
 
@@ -385,12 +429,26 @@ fondo detrás de z = 1. Nada del fondo se mueve en bucle (RNF-05).
 | Escena | Componente → campo | Qué es | Cómo armarlo |
 | --- | --- | --- | --- |
 | Todas | `AtrapaView`, `CortaView`, `EquilibrioView`, `SecuenciaView` → **Environment Model** | Fondo de la escena | Reemplaza el piso o fondo plano; lo que es del juego (franja de corte, panel de la categoría, abertura del aro) se sigue dibujando encima |
+| Atrapa | `AtrapaView` → **Category Models** | Las tres categorías, en orden | Se escalan a *Item Size* |
+| Atrapa | `AtrapaView` → **Basket Model** | La canasta | Se escala al ancho de la canasta y se apoya en *Ground Y* |
+| Atrapa | `AtrapaView` → **Ground Y** | Altura del suelo del fondo | Donde se apoya la canasta para que no quede enterrada en el pasto. Si se cambia el fondo, se mide de nuevo |
+| Corta | `CortaView` → **Fruit Models**, **Forbidden Model** | Las frutas (las mismas de Atrapa) y lo prohibido | Se escalan a *Item Size* |
 | Equilibrio | `EquilibrioView` → **Fish Model** | El pez | Mirando hacia +Y; se escala a *Fish Size* |
 | Equilibrio | `EquilibrioView` → **Buoy Model** | Boya o poste del aro | Va uno en cada borde de la abertura; se escala a *Buoy Size*. La abertura sigue siendo la barra que se pinta de verde |
-| Equilibrio | `EquilibrioView` → **Guide Model** | La guía que mueve el celular | Burbuja o luz; se escala a *Guide Size* |
+| Equilibrio | `EquilibrioView` → **Guide Model** | La guía que mueve el celular | Burbuja, luz o gema; se escala a *Guide Size* |
 | Sigue la secuencia | `SecuenciaView` → **Arrow Pad Model** | Botón con flecha | La flecha apunta hacia +Y (adelante); la vista lo gira para cada dirección y lo pone delante de la placa de color, que es la que se enciende |
+| Sigue la secuencia | `SecuenciaView` → **Pad Plate Model** | Placa de cada dirección | De frente a la cámara; se estira a *Pad Size* y se tiñe con el color de su dirección. Vacío, un bloque. El botón del swing sigue con su cilindro |
 | Sigue la secuencia | `SecuenciaView` → **Swing Pad Model** | Botón del centro | Solo en difícil |
 | Sigue la secuencia | `SecuenciaView` → **Step Model** | Ficha de progreso | Se tiñe con el color de su estado: conviene un material claro y de un solo color |
+
+### Modelos anteriores, sin uso
+
+Los modelos de Kenney (Food Kit y Nature Kit, CC0) y los fondos de
+`Art/AtrapaLoCorrecto/`, `Art/CortaSinFallar/`, `Art/Equilibrio/` y
+`Art/SigueLaSecuencia/` siguen en el repo, pero ninguna escena los usa, salvo la
+ficha `SigueLaSecuencia/Prefabs/Step`. Volver a uno es ponerlo en su campo; el
+fondo del río de Equilibrio, en cambio, ya no llena el cuadro: las extensiones que
+lo completaban estaban en la escena y se quitaron.
 
 ### Audio (RNF-06)
 
@@ -496,6 +554,8 @@ sin números tabulares.
 - `Diagnostics/SessionDebugHud` (de Piero) ya no está en ninguna escena: las de
   Atrapa y Corta lo traían y dibujaba con `OnGUI` encima de estas pantallas. Si
   no se usa en otra, se puede borrar.
+- Decidir si se borran los modelos anteriores de Kenney y sus fondos (§8): ya no
+  los usa ninguna escena, salvo la ficha `Step` de Sigue la secuencia.
 - `UiMusicaOff.svg` de Unity usa `clipPath` en vez de la máscara del original:
   el importador de SVG de Unity 6.3 falla con máscaras.
 - El diseño anuncia secciones de componentes, tokens y movimiento, Unity y mando
