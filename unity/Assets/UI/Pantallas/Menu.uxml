@@ -193,7 +193,7 @@
              pantallas y dentro de la zona segura de TV (96 px). El estado del Mando 2 (clase
              conectado) y el silencio de la música (clase muteada) los pone el código. -->
         <ui:VisualElement name="barra-superior" class="barra-superior" picking-mode="Ignore">
-            <ui:VisualElement class="pildora pildora--mando">
+            <ui:VisualElement name="mando-1" class="pildora pildora--mando">
                 <ui:Label class="numero-mando" text="1" />
                 <ui:Label text="Mando 1" />
             </ui:VisualElement>

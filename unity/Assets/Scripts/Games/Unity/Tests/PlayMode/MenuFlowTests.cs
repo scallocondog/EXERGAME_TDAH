@@ -88,6 +88,29 @@ namespace MoviMente.Games.Tests
             yield return WaitUntil(() => Active(Root("Menu"), "juegos"), "con el mando conectado, en elegir juego");
         }
 
+        [UnityTest]
+        public IEnumerator LaBarraSuperiorEnciendeCadaMandoAlConectarse_YMuestraLaMusicaSilenciada()
+        {
+            yield return SceneManager.LoadSceneAsync(MinigameRegistry.MenuSceneName);
+            yield return null;
+            var mando = new MandoSimulado(CoreSystems.Instance);
+            yield return mando.StopReconnecting();
+            VisualElement menu = Root("Menu");
+
+            mando.Connect();
+            yield return WaitUntil(() => menu.Q("mando-1").ClassListContains("conectado"), "se enciende el Mando 1");
+            Assert.That(menu.Q("mando-2").ClassListContains("conectado"), Is.False, "el Mando 2 sigue tenue");
+            mando.Connect(2);
+            yield return WaitUntil(() => menu.Q("mando-2").ClassListContains("conectado"), "se enciende el Mando 2");
+
+            var view = UnityEngine.Object.FindFirstObjectByType<MoviMente.UI.MenuScreensView>();
+            bool muted = menu.Q("musica").ClassListContains("indicador-musica--muteada");
+            view.ToggleMusic();
+            Assert.That(menu.Q("musica").ClassListContains("indicador-musica--muteada"), Is.Not.EqualTo(muted));
+            view.ToggleMusic();
+            Assert.That(menu.Q("musica").ClassListContains("indicador-musica--muteada"), Is.EqualTo(muted));
+        }
+
         private static VisualElement Root(string objectName)
         {
             UIDocument document = UnityEngine.Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None)
