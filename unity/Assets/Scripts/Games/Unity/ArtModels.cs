@@ -37,6 +37,16 @@ namespace MoviMente.Games
             return view;
         }
 
+        // Lo que flota (lo que cae, paneles, guías) no proyecta sombra: con suelo y luz de
+        // frente, su sombra caería lejos en el pasto, separada del objeto (RNF-05).
+        public static void NoShadows(GameObject view)
+        {
+            foreach (Renderer renderer in view.GetComponentsInChildren<Renderer>())
+            {
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
         // Tiñe todo un objeto sin crear materiales: sirve igual para primitivas y modelos
         // (URP usa _BaseColor; los materiales viejos, _Color).
         public static void Tint(Renderer[] renderers, Color color, MaterialPropertyBlock block)

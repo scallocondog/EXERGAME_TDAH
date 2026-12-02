@@ -130,6 +130,7 @@ namespace MoviMente.Games.AtrapaLoCorrecto
         {
             GameObject view = CreateShape(item.Category, $"Objeto {item.Id}");
             view.transform.localScale = Vector3.one * itemSize;
+            ArtModels.NoShadows(view);
             itemViews.Add(item.Id, view);
         }
 
@@ -170,10 +171,28 @@ namespace MoviMente.Games.AtrapaLoCorrecto
         private void CreateFloor() =>
             CreateBlock("Piso", floorMaterial, new Vector3(0f, -0.35f, 0f), new Vector3(fieldHalfWidth * 2f, 0.1f, 1.4f));
 
-        // Panel fuera del campo: la muestra no se confunde con lo que cae.
-        private void CreateTargetPanel() =>
-            CreateBlock("Panel de la categoría pedida", panelMaterial, TargetSamplePosition + new Vector3(0f, 0f, 0.8f),
-                new Vector3(itemSize * 2.6f, itemSize * 2.6f, 0.1f));
+        // Panel fuera del campo: la muestra no se confunde con lo que cae. Va detrás de la
+        // muestra en la línea de la cámara, para que en pantalla la muestra quede centrada.
+        private void CreateTargetPanel()
+        {
+            const float depth = 0.8f;
+            Vector3 sample = TargetSamplePosition;
+            Vector3 position = sample + new Vector3(0f, 0f, depth);
+            float grow = 1f;
+            Camera view = Camera.main;
+            if (view != null)
+            {
+                Vector3 ray = sample - transform.InverseTransformPoint(view.transform.position);
+                if (ray.z > 0f)
+                {
+                    position = sample + ray * (depth / ray.z);
+                    grow = (ray.z + depth) / ray.z;
+                }
+            }
+            float side = itemSize * 2.6f * grow;
+            Transform panel = CreateBlock("Panel de la categoría pedida", panelMaterial, position, new Vector3(side, side, 0.1f));
+            ArtModels.NoShadows(panel.gameObject);
+        }
 
         private Vector3 TargetSamplePosition => new Vector3(-fieldHalfWidth - 2.2f, fieldHeight - itemSize, 0f);
 
@@ -183,6 +202,7 @@ namespace MoviMente.Games.AtrapaLoCorrecto
             GameObject sample = CreateShape(category, "Categoría pedida");
             sample.transform.localPosition = TargetSamplePosition;
             sample.transform.localScale = Vector3.one * itemSize * 1.6f;
+            ArtModels.NoShadows(sample);
             return sample.transform;
         }
 
