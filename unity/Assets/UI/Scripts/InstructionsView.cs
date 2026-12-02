@@ -102,7 +102,8 @@ namespace MoviMente.UI
             else if (p < 0.66f) { active = 2; lean = 1f; }
             for (int i = 0; i < steps.Length; i++) steps[i].EnableInClassList("activo", i == active);
             phone.style.rotate = new Rotate(new Angle(TiltDegrees * 0.85f * lean, AngleUnit.Degree));
-            phone.style.translate = new Translate(0f, 26f * lift);
+            // Poco alzado: en "adelante" el celular no debe tocar el borde de la caja.
+            phone.style.translate = new Translate(0f, 14f * lift);
         }
 
         // La fruta sube a la franja, el celular da el latigazo, aparece el tajo, la

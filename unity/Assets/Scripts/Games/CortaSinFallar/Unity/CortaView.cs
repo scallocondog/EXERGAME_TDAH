@@ -11,6 +11,9 @@ namespace MoviMente.Games.CortaSinFallar
         // Mismos modelos de frutas que Atrapa lo correcto; si falta alguno, una primitiva.
         [SerializeField] private GameObject[] fruitModels;
         [SerializeField] private GameObject forbiddenModel;
+        [Tooltip("Fondo de la escena (opcional), quieto y armado a su escala: el campo va de x −6 a 6 y de " +
+                 "y 0 a 7. Reemplaza el piso plano; la zona de corte se sigue dibujando.")]
+        [SerializeField] private GameObject environmentModel;
         [SerializeField] private Difficulty difficulty = Difficulty.Easy;
         [SerializeField] private float fieldHalfWidth = 6f;
         [SerializeField] private float fieldHeight = 7f;
@@ -51,8 +54,10 @@ namespace MoviMente.Games.CortaSinFallar
             fruitMaterial = NewMaterial(lit, fruitColor);
             forbiddenMaterial = NewMaterial(lit, forbiddenColor);
 
-            CreateBlock("Piso", NewMaterial(lit, floorColor),
-                new Vector3(0f, -0.2f, 0f), new Vector3(fieldHalfWidth * 2f, 0.1f, 1.4f));
+            if (environmentModel != null) ArtModels.Place(environmentModel, transform, "Ambiente");
+            else
+                CreateBlock("Piso", NewMaterial(lit, floorColor),
+                    new Vector3(0f, -0.2f, 0f), new Vector3(fieldHalfWidth * 2f, 0.1f, 1.4f));
             float bandBottom = CortaSinFallarRules.BandLow * fieldHeight;
             float bandTop = CortaSinFallarRules.BandHigh * fieldHeight;
             bandCenterY = (bandBottom + bandTop) / 2f;

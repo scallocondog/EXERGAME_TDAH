@@ -46,10 +46,6 @@
                 <ui:Label text="Movi" />
                 <ui:Label class="logo__mente" text="Mente" />
             </ui:VisualElement>
-            <ui:VisualElement class="pildora pildora--mando">
-                <ui:Label class="numero-mando" text="1" />
-                <ui:Label text="Mando 1" />
-            </ui:VisualElement>
             <ui:Label class="titulo titulo--menu titulo--juegos" text="Elige un juego" />
             <ui:VisualElement name="grilla-juegos" class="grilla-juegos">
                 <ui:VisualElement class="fila-juegos">
@@ -135,10 +131,6 @@
                 <ui:VisualElement class="icono-juego" />
                 <ui:Label class="nombre-juego" text="Atrapa lo correcto" />
             </ui:VisualElement>
-            <ui:VisualElement class="pildora pildora--mando">
-                <ui:Label class="numero-mando" text="1" />
-                <ui:Label text="Mando 1" />
-            </ui:VisualElement>
             <ui:Label class="titulo titulo--menu titulo--niveles" text="¿Qué tan rápido?" />
             <ui:VisualElement name="grilla-niveles" class="grilla-niveles">
                 <ui:VisualElement name="nivel-facil" class="envoltura nivel--facil">
@@ -197,11 +189,21 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- Indicador de música del menú (RNF-06): persiste en las tres pantallas y queda
-             quieto (CLAUDE.md §10: nada animado que no sirva al juego). El estado lo pone el
-             código encendiendo la clase de estado muteado; por defecto, música activa. -->
-        <ui:VisualElement name="musica" class="indicador-musica" picking-mode="Ignore">
-            <ui:VisualElement class="icono icono--musica" />
+        <!-- Barra superior (RF-01, RF-20, RNF-06): mandos y música, persistente en las tres
+             pantallas y dentro de la zona segura de TV (96 px). El estado del Mando 2 (clase
+             conectado) y el silencio de la música (clase muteada) los pone el código. -->
+        <ui:VisualElement name="barra-superior" class="barra-superior" picking-mode="Ignore">
+            <ui:VisualElement name="mando-1" class="pildora pildora--mando">
+                <ui:Label class="numero-mando" text="1" />
+                <ui:Label text="Mando 1" />
+            </ui:VisualElement>
+            <ui:VisualElement name="mando-2" class="pildora pildora--mando pildora--mando2">
+                <ui:Label class="numero-mando" text="2" />
+                <ui:Label text="Mando 2" />
+            </ui:VisualElement>
+            <ui:VisualElement name="musica" class="indicador-musica">
+                <ui:VisualElement class="icono icono--musica" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

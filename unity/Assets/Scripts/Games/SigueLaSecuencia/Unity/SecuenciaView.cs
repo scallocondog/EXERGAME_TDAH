@@ -13,6 +13,19 @@ namespace MoviMente.Games.SigueLaSecuencia
     // un punto por paso muestra cuánto lleva.
     public sealed class SecuenciaView : MonoBehaviour
     {
+        [Header("Arte (opcional: si falta, se dibuja con primitivas)")]
+        [Tooltip("Fondo de la escena, quieto y armado a su escala (el tablero está centrado en y = 3,6, " +
+                 "detrás de z = 1). Reemplaza el fondo plano.")]
+        [SerializeField] private GameObject environmentModel;
+        [Tooltip("Botón con una flecha que apunta hacia +Y (adelante). Va delante de la placa de color de " +
+                 "cada dirección, girado hacia su lado. La placa sigue siendo la que se enciende.")]
+        [SerializeField] private GameObject arrowPadModel;
+        [Tooltip("Botón del centro para el swing (solo en difícil).")]
+        [SerializeField] private GameObject swingPadModel;
+        [Tooltip("Ficha de progreso, una por paso. Se tiñe con el color de su estado.")]
+        [SerializeField] private GameObject stepModel;
+
+        [Header("Partida")]
         [SerializeField] private Difficulty difficulty = Difficulty.Easy;
         [SerializeField] private float padSpacing = 2.4f;
         [SerializeField] private float padSize = 1.7f;
@@ -34,6 +47,8 @@ namespace MoviMente.Games.SigueLaSecuencia
         private sealed class Pad
         {
             public Transform Shape;
+            // El modelo de Santiago, delante de la placa; null si no hay.
+            public Transform Art;
             public Material Material;
             public Color Color;
             public float FlashUntil;
@@ -41,13 +56,13 @@ namespace MoviMente.Games.SigueLaSecuencia
         }
 
         private readonly Dictionary<GestureType, Pad> pads = new Dictionary<GestureType, Pad>();
-        private readonly List<Renderer> dots = new List<Renderer>();
+        private readonly List<Renderer[]> dots = new List<Renderer[]>();
+        private readonly List<Transform> dotRoots = new List<Transform>();
         private readonly List<Material> materials = new List<Material>();
+        private MaterialPropertyBlock tint;
         private Shader lit;
         private Material turnMaterial;
-        private Material dotIdle;
-        private Material dotOn;
-        private Material dotDone;
+        private Material dotMaterial;
         private SigueLaSecuenciaRules rules;
         private float roundPassedUntil;
 
@@ -56,18 +71,19 @@ namespace MoviMente.Games.SigueLaSecuencia
         private void Start()
         {
             lit = Shader.Find("Universal Render Pipeline/Lit");
-            dotIdle = NewMaterial(idleColor);
-            dotOn = NewMaterial(swingColor);
-            dotDone = NewMaterial(hitColor);
+            tint = new MaterialPropertyBlock();
+            dotMaterial = NewMaterial(Color.white);
 
-            CreateShape(PrimitiveType.Cube, "Fondo", NewMaterial(floorColor),
-                new Vector3(0f, boardCenterY, 1.5f), new Vector3(16f, 9f, 0.1f));
-            AddPad(GestureType.TiltForward, PrimitiveType.Cube, forwardColor, new Vector2(0f, padSpacing * 0.85f));
-            AddPad(GestureType.TiltBack, PrimitiveType.Cube, backColor, new Vector2(0f, -padSpacing * 0.85f));
-            AddPad(GestureType.TiltLeft, PrimitiveType.Cube, leftColor, new Vector2(-padSpacing, 0f));
-            AddPad(GestureType.TiltRight, PrimitiveType.Cube, rightColor, new Vector2(padSpacing, 0f));
-            AddPad(GestureType.Swing, PrimitiveType.Cylinder, swingColor, Vector2.zero);
-            pads[GestureType.Swing].Shape.gameObject.SetActive(false);
+            if (environmentModel != null) ArtModels.Place(environmentModel, transform, "Ambiente");
+            else
+                CreateShape(PrimitiveType.Cube, "Fondo", NewMaterial(floorColor),
+                    new Vector3(0f, boardCenterY, 1.5f), new Vector3(16f, 9f, 0.1f));
+            AddPad(GestureType.TiltForward, forwardColor, new Vector2(0f, padSpacing * 0.85f), 0f);
+            AddPad(GestureType.TiltBack, backColor, new Vector2(0f, -padSpacing * 0.85f), 180f);
+            AddPad(GestureType.TiltLeft, leftColor, new Vector2(-padSpacing, 0f), 90f);
+            AddPad(GestureType.TiltRight, rightColor, new Vector2(padSpacing, 0f), -90f);
+            AddPad(GestureType.Swing, swingColor, Vector2.zero, 0f);
+            ShowPad(pads[GestureType.Swing], false);
 
             turnMaterial = NewMaterial(idleColor);
             CreateShape(PrimitiveType.Cube, "Turno", turnMaterial,
@@ -92,7 +108,7 @@ namespace MoviMente.Games.SigueLaSecuencia
             bool watching = rules.Phase == SequencePhase.Watch;
             GestureType? shown = watching && rules.ShownIndex >= 0 ? rules.Sequence[rules.ShownIndex] : (GestureType?)null;
 
-            pads[GestureType.Swing].Shape.gameObject.SetActive(rules.Symbols.Contains(GestureType.Swing));
+            ShowPad(pads[GestureType.Swing], rules.Symbols.Contains(GestureType.Swing));
             foreach (KeyValuePair<GestureType, Pad> pair in pads)
             {
                 Pad pad = pair.Value;
@@ -101,13 +117,14 @@ namespace MoviMente.Games.SigueLaSecuencia
                 pad.Material.color = flashing ? pad.Flash : on ? pad.Color : Color.Lerp(floorColor, pad.Color, 0.3f);
                 float grow = on || flashing ? 1.12f : 1f;
                 pad.Shape.localScale = PadScale(pair.Key) * grow;
+                if (pad.Art != null) pad.Art.localScale = Vector3.one * grow;
             }
 
             turnMaterial.color = rules.Phase == SequencePhase.Repeat ? turnColor : idleColor;
             for (int i = 0; i < dots.Count; i++)
             {
                 bool done = now < roundPassedUntil || (rules.Phase == SequencePhase.Repeat && i < rules.InputIndex);
-                dots[i].sharedMaterial = done ? dotDone : watching && i == rules.ShownIndex ? dotOn : dotIdle;
+                ArtModels.Tint(dots[i], done ? hitColor : watching && i == rules.ShownIndex ? swingColor : idleColor, tint);
             }
         }
 
@@ -141,10 +158,12 @@ namespace MoviMente.Games.SigueLaSecuencia
             float y = boardCenterY - padSpacing * 0.85f - padSize;
             for (int i = 0; i < length; i++)
             {
-                float x = (i - (length - 1) / 2f) * gap;
-                GameObject dot = CreateShape(PrimitiveType.Sphere, $"Paso {i + 1}", dotIdle,
-                    new Vector3(x, y, 0.5f), Vector3.one * 0.35f);
-                dots.Add(dot.GetComponent<Renderer>());
+                Transform dot = stepModel != null
+                    ? ArtModels.Fit(stepModel, transform, $"Paso {i + 1}", 0.4f)
+                    : CreateShape(PrimitiveType.Sphere, $"Paso {i + 1}", dotMaterial, Vector3.zero, Vector3.one * 0.35f).transform;
+                dot.localPosition = new Vector3((i - (length - 1) / 2f) * gap, y, 0.5f);
+                dotRoots.Add(dot);
+                dots.Add(dot.GetComponentsInChildren<Renderer>());
             }
         }
 
@@ -162,16 +181,36 @@ namespace MoviMente.Games.SigueLaSecuencia
 
         private void ClearDots()
         {
-            foreach (Renderer dot in dots) Destroy(dot.gameObject);
+            foreach (Transform dot in dotRoots) Destroy(dot.gameObject);
+            dotRoots.Clear();
             dots.Clear();
         }
 
-        private void AddPad(GestureType type, PrimitiveType shape, Color color, Vector2 offset)
+        // La placa de color siempre está: es la que se enciende. El modelo, si hay, va
+        // delante y girado hacia su dirección (su flecha apunta hacia +Y).
+        private void AddPad(GestureType type, Color color, Vector2 offset, float arrowDegrees)
         {
+            bool swing = type == GestureType.Swing;
             Material material = NewMaterial(color);
-            GameObject view = CreateShape(shape, $"Panel {type}", material,
-                new Vector3(offset.x, boardCenterY + offset.y, 0f), PadScale(type));
-            pads[type] = new Pad { Shape = view.transform, Material = material, Color = color };
+            var position = new Vector3(offset.x, boardCenterY + offset.y, 0f);
+            GameObject plate = CreateShape(swing ? PrimitiveType.Cylinder : PrimitiveType.Cube, $"Panel {type}", material,
+                position, PadScale(type));
+
+            GameObject model = swing ? swingPadModel : arrowPadModel;
+            Transform art = null;
+            if (model != null)
+            {
+                art = ArtModels.Fit(model, transform, $"Botón {type}", padSize * 0.8f);
+                art.localPosition = position + new Vector3(0f, 0f, -0.3f);
+                art.localRotation = Quaternion.Euler(0f, 0f, arrowDegrees);
+            }
+            pads[type] = new Pad { Shape = plate.transform, Art = art, Material = material, Color = color };
+        }
+
+        private static void ShowPad(Pad pad, bool visible)
+        {
+            pad.Shape.gameObject.SetActive(visible);
+            if (pad.Art != null) pad.Art.gameObject.SetActive(visible);
         }
 
         // El círculo del swing es un cilindro mirando a la cámara.

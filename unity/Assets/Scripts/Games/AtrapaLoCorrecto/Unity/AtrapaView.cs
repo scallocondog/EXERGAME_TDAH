@@ -16,6 +16,9 @@ namespace MoviMente.Games.AtrapaLoCorrecto
         // docs/ux/sistema-visual.md §8: naranja, pez y uvas, y el cuenco como canasta.
         [SerializeField] private GameObject[] categoryModels;
         [SerializeField] private GameObject basketModel;
+        [Tooltip("Fondo de la escena (opcional), quieto y armado a su escala: el campo va de x −6 a 6 y de " +
+                 "y 0 a 7. Reemplaza el piso plano; el panel de la categoría pedida se sigue dibujando.")]
+        [SerializeField] private GameObject environmentModel;
         [SerializeField] private Difficulty difficulty = Difficulty.Easy;
         [SerializeField] private float fieldHalfWidth = 6f;
         [SerializeField] private float fieldHeight = 7f;
@@ -54,7 +57,8 @@ namespace MoviMente.Games.AtrapaLoCorrecto
         private void Start()
         {
             CreateMaterials();
-            CreateFloor();
+            if (environmentModel != null) ArtModels.Place(environmentModel, transform, "Ambiente");
+            else CreateFloor();
             CreateTargetPanel();
             basket = CreateBasket();
             difficulty = CoreSystems.Instance.TakeRequestedDifficulty(difficulty);

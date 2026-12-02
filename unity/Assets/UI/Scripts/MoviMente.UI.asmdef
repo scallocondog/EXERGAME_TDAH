@@ -8,7 +8,8 @@
         "MoviMente.Storage",
         "MoviMente.Gestures",
         "MoviMente.Gestures.Unity",
-        "MoviMente.Net"
+        "MoviMente.Net",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

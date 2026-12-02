@@ -81,3 +81,6 @@ desktop.ini
 *.orig
 /tmp/
 scratch/
+
+# ---------- Claude Code (local de cada quien) ----------
+.claude/settings.local.json

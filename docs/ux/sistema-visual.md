@@ -374,6 +374,24 @@ respaldo.
    campo de la vista del minijuego. Sin tocar código.
 5. Una fila en la tabla de esta sección.
 
+### Campos de arte de cada escena
+
+Las vistas dibujan con primitivas; cada campo de esta tabla, si tiene un prefab, lo
+pone en su lugar. Vacío, todo sigue funcionando como antes. Los que dicen "se
+escala" se ajustan solos (lado más largo = el tamaño indicado); los fondos van tal
+cual, armados a la escala de la escena: el campo va de x −6 a 6 y de y 0 a 7, y el
+fondo detrás de z = 1. Nada del fondo se mueve en bucle (RNF-05).
+
+| Escena | Componente → campo | Qué es | Cómo armarlo |
+| --- | --- | --- | --- |
+| Todas | `AtrapaView`, `CortaView`, `EquilibrioView`, `SecuenciaView` → **Environment Model** | Fondo de la escena | Reemplaza el piso o fondo plano; lo que es del juego (franja de corte, panel de la categoría, abertura del aro) se sigue dibujando encima |
+| Equilibrio | `EquilibrioView` → **Fish Model** | El pez | Mirando hacia +Y; se escala a *Fish Size* |
+| Equilibrio | `EquilibrioView` → **Buoy Model** | Boya o poste del aro | Va uno en cada borde de la abertura; se escala a *Buoy Size*. La abertura sigue siendo la barra que se pinta de verde |
+| Equilibrio | `EquilibrioView` → **Guide Model** | La guía que mueve el celular | Burbuja o luz; se escala a *Guide Size* |
+| Sigue la secuencia | `SecuenciaView` → **Arrow Pad Model** | Botón con flecha | La flecha apunta hacia +Y (adelante); la vista lo gira para cada dirección y lo pone delante de la placa de color, que es la que se enciende |
+| Sigue la secuencia | `SecuenciaView` → **Swing Pad Model** | Botón del centro | Solo en difícil |
+| Sigue la secuencia | `SecuenciaView` → **Step Model** | Ficha de progreso | Se tiñe con el color de su estado: conviene un material claro y de un solo color |
+
 ### Audio (RNF-06)
 
 `unity/Assets/Audio/`. Todo en WAV mono de 44,1 kHz.

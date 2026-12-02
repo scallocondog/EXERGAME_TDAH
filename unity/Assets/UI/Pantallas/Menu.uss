@@ -5,10 +5,32 @@
    es el contenedor .envoltura y los espacios son márgenes. */
 
 /* --- Arriba: el logo o el juego elegido a la izquierda, el mando a la derecha --- */
-.pildora--mando {
+/* Barra superior: fila de mandos y música, arriba a la derecha, en zona segura (96 px) */
+.barra-superior {
     position: absolute;
     right: 96px;
     top: 58px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.barra-superior > * {
+    margin-left: 16px;
+}
+
+/* El Mando 2 queda tenue hasta que el código marque .conectado (dato Link.IsPadConnected(2)) */
+.pildora--mando2 {
+    opacity: 0.5;
+}
+
+.pildora--mando2.conectado {
+    opacity: 1;
+}
+
+/* El "2" lleva el color del Mando 2 (doble clase para ganar a .pildora .numero-mando) */
+.pildora.pildora--mando2 .numero-mando {
+    background-color: var(--pad2);
+    color: var(--pad2-tinta);
 }
 
 .pildora .numero-mando {
@@ -414,27 +436,24 @@
 .icono--pausa { background-image: url("../Iconos/UiPausa.svg"); }
 
 /* --- Indicador de música (RNF-06) --- */
-/* En una esquina libre, discreto y sin movimiento (CLAUDE.md §10). El código enciende
-   la clase indicador-musica--muteada según el estado del audio; el tamaño no cambia. */
+/* Va en la barra superior, junto a los mandos. Discreto y sin movimiento (CLAUDE.md §10).
+   El código enciende la clase indicador-musica--muteada según el estado del audio. */
 .indicador-musica {
-    position: absolute;
-    right: 72px;
-    bottom: 60px;
-    width: 88px;
-    height: 88px;
+    width: 72px;
+    height: 72px;
     align-items: center;
     justify-content: center;
     border-width: 3px;
     border-color: var(--barra-borde);
-    border-radius: 44px;
+    border-radius: 36px;
     background-color: var(--barra);
     transition-property: opacity;
     transition-duration: 0.12s;
 }
 
 .icono--musica {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     background-image: url("../Iconos/UiMusica.svg");
     -unity-background-image-tint-color: var(--texto);
 }

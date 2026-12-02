@@ -4,6 +4,8 @@
 .raiz {
     --pad1: #1eb0f5;
     --pad1-tinta: #06222e;
+    --pad2: #f2a65a;
+    --pad2-tinta: #2e1a0c;
     --accion: #6fdcb6;
     --accion-tinta: #12302a;
     --acierto: #58cfa6;

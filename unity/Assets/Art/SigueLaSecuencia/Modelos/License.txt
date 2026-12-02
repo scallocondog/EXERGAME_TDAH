@@ -1,0 +1,21 @@
+﻿	Sigue la secuencia - selected Kenney models
+
+	Created/distributed by Kenney (www.kenney.nl)
+
+			------------------------------
+
+	Arrow.fbx = arrow.fbx from Kenney "Platformer Kit"
+	Swing.fbx = button-round.fbx from Kenney "Platformer Kit"
+	Step.fbx = star.fbx from Kenney "Platformer Kit"
+	Source: https://kenney.nl/assets/platformer-kit
+	License: Creative Commons Zero, CC0 1.0
+
+	https://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate: https://kenney.nl/donate
