@@ -20,6 +20,9 @@ namespace MoviMente.Games.SigueLaSecuencia
         [Tooltip("Botón con una flecha que apunta hacia +Y (adelante). Va delante de la placa de color de " +
                  "cada dirección, girado hacia su lado. La placa sigue siendo la que se enciende.")]
         [SerializeField] private GameObject arrowPadModel;
+        [Tooltip("Placa de cada dirección, de frente a la cámara (opcional). Se estira a Pad Size y se tiñe " +
+                 "con el color de su dirección; si falta, un bloque.")]
+        [SerializeField] private GameObject padPlateModel;
         [Tooltip("Botón del centro para el swing (solo en difícil).")]
         [SerializeField] private GameObject swingPadModel;
         [Tooltip("Ficha de progreso, una por paso. Se tiñe con el color de su estado.")]
@@ -47,6 +50,7 @@ namespace MoviMente.Games.SigueLaSecuencia
         private sealed class Pad
         {
             public Transform Shape;
+            public Vector3 Scale;
             // El modelo de Santiago, delante de la placa; null si no hay.
             public Transform Art;
             public Material Material;
@@ -116,7 +120,7 @@ namespace MoviMente.Games.SigueLaSecuencia
                 bool on = shown == pair.Key;
                 pad.Material.color = flashing ? pad.Flash : on ? pad.Color : Color.Lerp(floorColor, pad.Color, 0.3f);
                 float grow = on || flashing ? 1.12f : 1f;
-                pad.Shape.localScale = PadScale(pair.Key) * grow;
+                pad.Shape.localScale = pad.Scale * grow;
                 if (pad.Art != null) pad.Art.localScale = Vector3.one * grow;
             }
 
@@ -193,8 +197,21 @@ namespace MoviMente.Games.SigueLaSecuencia
             bool swing = type == GestureType.Swing;
             Material material = NewMaterial(color);
             var position = new Vector3(offset.x, boardCenterY + offset.y, 0f);
-            GameObject plate = CreateShape(swing ? PrimitiveType.Cylinder : PrimitiveType.Cube, $"Panel {type}", material,
-                position, PadScale(type));
+            Transform plate;
+            Vector3 scale = PadScale(type);
+            if (!swing && padPlateModel != null)
+            {
+                // De lado 1 y estirada a lo ancho y alto: queda del tamaño del bloque, con el grosor del modelo.
+                plate = ArtModels.Fit(padPlateModel, transform, $"Panel {type}", 1f);
+                plate.localPosition = position;
+                foreach (Renderer part in plate.GetComponentsInChildren<Renderer>()) part.sharedMaterial = material;
+                scale = new Vector3(padSize, padSize, 1f);
+            }
+            else
+            {
+                plate = CreateShape(swing ? PrimitiveType.Cylinder : PrimitiveType.Cube, $"Panel {type}", material,
+                    position, scale).transform;
+            }
 
             GameObject model = swing ? swingPadModel : arrowPadModel;
             Transform art = null;
@@ -204,7 +221,7 @@ namespace MoviMente.Games.SigueLaSecuencia
                 art.localPosition = position + new Vector3(0f, 0f, -0.3f);
                 art.localRotation = Quaternion.Euler(0f, 0f, arrowDegrees);
             }
-            pads[type] = new Pad { Shape = plate.transform, Art = art, Material = material, Color = color };
+            pads[type] = new Pad { Shape = plate, Scale = scale, Art = art, Material = material, Color = color };
         }
 
         private static void ShowPad(Pad pad, bool visible)

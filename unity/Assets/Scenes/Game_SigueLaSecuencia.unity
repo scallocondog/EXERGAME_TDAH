@@ -164,8 +164,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MoviMente.Games.SigueLaSecuencia.Unity::MoviMente.Games.SigueLaSecuencia.SecuenciaView
   environmentModel: {fileID: 8344755222971925246, guid: 2d0353f72922836438daeeb85cdc8f67, type: 3}
-  arrowPadModel: {fileID: 8009596924578071826, guid: 43bbe56bd8336b94287e17fcbe5428aa, type: 3}
-  swingPadModel: {fileID: 947313809593779926, guid: 3775a0b130935774d9b8b38dfae4319b, type: 3}
+  arrowPadModel: {fileID: 1962705983380828422, guid: c649ec3fbbc438141bfcf9b60dd86e75, type: 3}
+  padPlateModel: {fileID: 1135715443693790569, guid: ad3fd121bd8de5f428f07fd1f2f46cc5, type: 3}
+  swingPadModel: {fileID: 6741120807799574566, guid: 469d263c25622e54f8d990025f4304b9, type: 3}
   stepModel: {fileID: 2709514680031255709, guid: ef69ca4d7327669459b1b8a6619b7611, type: 3}
   difficulty: 0
   padSpacing: 2.4
