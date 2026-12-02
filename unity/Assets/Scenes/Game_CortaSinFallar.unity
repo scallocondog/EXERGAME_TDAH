@@ -154,6 +154,7 @@ MonoBehaviour:
   - {fileID: 6085847102903875556, guid: e763dfbfb26fa2243810463eb8e614a0, type: 3}
   - {fileID: 431193623298508355, guid: 239e237e895f473429a5288d342017fc, type: 3}
   forbiddenModel: {fileID: 2304909314587463729, guid: a0e438371a53f804c85dd338d032a5bd, type: 3}
+  environmentModel: {fileID: 7980956217403758104, guid: ec271d5ac648d98488ba3d839ea3e679, type: 3}
   difficulty: 0
   fieldHalfWidth: 6
   fieldHeight: 7
