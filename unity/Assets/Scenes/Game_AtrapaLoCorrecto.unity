@@ -296,15 +296,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MoviMente.Games.AtrapaLoCorrecto.Unity::MoviMente.Games.AtrapaLoCorrecto.AtrapaView
   categoryModels:
-  - {fileID: 4041269467150759699, guid: eba9853ff2121d843a6b689d51a38862, type: 3}
-  - {fileID: 6085847102903875556, guid: e763dfbfb26fa2243810463eb8e614a0, type: 3}
-  - {fileID: 431193623298508355, guid: 239e237e895f473429a5288d342017fc, type: 3}
-  basketModel: {fileID: 8354691097661098416, guid: 7d270c081efee6841b9ce38406717786, type: 3}
+  - {fileID: 5851379918243667566, guid: 3c1803f61c3ed6048aae154363b76865, type: 3}
+  - {fileID: 774994928315316991, guid: 5147252472220134db3330fd359733da, type: 3}
+  - {fileID: 1453261315544141793, guid: a9cc1447f9f89c44480a57fe48d9890d, type: 3}
+  basketModel: {fileID: 7163542212603505810, guid: 0990f4c42dcc428478d4d34c1eccc47f, type: 3}
   environmentModel: {fileID: 3424675205176829013, guid: ed64bbb253672264e8a45ae686e54c20, type: 3}
+  groundY: -0.15
   difficulty: 0
   fieldHalfWidth: 6
   fieldHeight: 7
-  itemSize: 0.9
+  itemSize: 1.2
   categoryColors:
   - {r: 0.9490196, g: 0.6509804, b: 0.3529412, a: 1}
   - {r: 0.43529412, g: 0.65882355, b: 0.8627451, a: 1}
@@ -341,6 +342,7 @@ GameObject:
   m_Component:
   - component: {fileID: 976013063}
   - component: {fileID: 976013062}
+  - component: {fileID: 976013064}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -428,6 +430,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!114 &976013064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976013061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &2093082917
 GameObject:
   m_ObjectHideFlags: 0

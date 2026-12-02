@@ -19,6 +19,8 @@ namespace MoviMente.Games.AtrapaLoCorrecto
         [Tooltip("Fondo de la escena (opcional), quieto y armado a su escala: el campo va de x −6 a 6 y de " +
                  "y 0 a 7. Reemplaza el piso plano; el panel de la categoría pedida se sigue dibujando.")]
         [SerializeField] private GameObject environmentModel;
+        [Tooltip("Altura del suelo del fondo: la canasta (si es modelo) se apoya ahí y no queda enterrada.")]
+        [SerializeField] private float groundY = -0.15f;
         [SerializeField] private Difficulty difficulty = Difficulty.Easy;
         [SerializeField] private float fieldHalfWidth = 6f;
         [SerializeField] private float fieldHeight = 7f;
@@ -47,6 +49,8 @@ namespace MoviMente.Games.AtrapaLoCorrecto
         private Material floorMaterial;
         private Material panelMaterial;
         private Transform basket;
+        // Media altura del modelo de la canasta cuando su lado más largo mide 1.
+        private float basketHalfHeight;
         private Transform targetSample;
         private AtrapaLoCorrectoRules rules;
         private float flashUntil;
@@ -83,7 +87,8 @@ namespace MoviMente.Games.AtrapaLoCorrecto
             if (rules == null) return;
 
             float basketWidth = rules.BasketHalfWidth * 2f * fieldHalfWidth;
-            basket.localPosition = new Vector3(rules.BasketX * fieldHalfWidth, 0f, 0f);
+            float basketY = basketModel != null ? groundY + basketHalfHeight * basketWidth : 0f;
+            basket.localPosition = new Vector3(rules.BasketX * fieldHalfWidth, basketY, 0f);
             // El cuenco se escala parejo para no deformarse; el bloque de respaldo, solo a lo ancho.
             basket.localScale = basketModel != null ? Vector3.one * basketWidth : new Vector3(basketWidth, 0.4f, 1.2f);
             foreach (FallingItem item in rules.Items)
@@ -160,6 +165,7 @@ namespace MoviMente.Games.AtrapaLoCorrecto
             if (basketModel == null) return CreateBlock("Canasta", basketMaterial, Vector3.zero, Vector3.one);
 
             GameObject view = CreateModel(basketModel, "Canasta");
+            basketHalfHeight = LocalBounds(view.transform, view).extents.y;
             foreach (Renderer renderer in view.GetComponentsInChildren<Renderer>())
             {
                 basketModelMaterials.AddRange(renderer.materials);
