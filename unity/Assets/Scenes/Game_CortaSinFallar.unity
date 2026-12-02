@@ -244,7 +244,7 @@ MonoBehaviour:
   - {fileID: 774994928315316991, guid: 5147252472220134db3330fd359733da, type: 3}
   - {fileID: 1453261315544141793, guid: a9cc1447f9f89c44480a57fe48d9890d, type: 3}
   forbiddenModel: {fileID: 1733526621497447445, guid: c55dc873ae051a74bbe040faadb0576a, type: 3}
-  environmentModel: {fileID: 7980956217403758104, guid: ec271d5ac648d98488ba3d839ea3e679, type: 3}
+  environmentModel: {fileID: 4616791949908099857, guid: 04888159832894f44aefedfeb164cc96, type: 3}
   difficulty: 0
   fieldHalfWidth: 6
   fieldHeight: 7
