@@ -326,10 +326,12 @@ doble clic.
 
 ### Modelos de los minijuegos (RF-11 a RF-14)
 
-Todos están en `unity/Assets/Art/Escenario/` y los comparten los cuatro minijuegos.
-Son **originales del proyecto**: salen de los scripts de Blender de `Fuente~/`
-(Unity no importa las carpetas con `~`), sin contenido de terceros. El origen queda
-anotado en `Modelos/License.txt`.
+Las piezas de juego y el resto del ambiente están en `unity/Assets/Art/Escenario/`
+y los comparten los cuatro minijuegos. Son **originales del proyecto**: salen de
+los scripts de Blender de `Fuente~/` (Unity no importa las carpetas con `~`), sin
+contenido de terceros. El origen queda anotado en `Modelos/License.txt`. Los
+árboles y arbustos vienen de un kit CC0, aparte (ver *Vegetación del kit de
+Quaternius*).
 
 | Dónde | Qué hay |
 | --- | --- |
@@ -370,10 +372,10 @@ aro.
 
 | Escena | Prefab | Qué tiene | Ajustes de la escena |
 | --- | --- | --- | --- |
-| Atrapa | `Huerto_Atrapa` | Colinas, árboles al fondo y a los lados, cerca blanca solo a los lados, flores, arbustos y rocas en las esquinas de abajo | *Item Size* 1,2; *Ground Y* −0,15 |
-| Corta | `Jardin_Corta` | Terraza con baranda detrás del campo, seto, cerezos, pagoda a la derecha y colinas | *Item Size* 1,3 |
+| Atrapa | `Huerto_Atrapa` | Colinas, árboles del kit al fondo y a los lados, cerca blanca solo a los lados, arbustos del kit, flores y rocas en las esquinas de abajo | *Item Size* 1,2; *Ground Y* −0,15 |
+| Corta | `Jardin_Corta` | Terraza con baranda detrás del campo, seto de arbustos del kit, cerezos (árboles del kit con hojas rosadas), pagoda a la derecha y colinas | *Item Size* 1,3 |
 | Equilibrio | `Arrecife_Equilibrio` | Visto desde arriba: agua turquesa oscura (`#24767a`), bancos de arena y corales a los dos lados | *Guide Size* 0,6; *Buoy Size* 0,7 |
-| Secuencia | `Templo_Secuencia` | Pizarra detrás del tablero, plataforma, dos columnas, frontón; árboles y colinas al fondo | — |
+| Secuencia | `Templo_Secuencia` | Pizarra detrás del tablero, plataforma, dos columnas, frontón; árboles del kit y colinas al fondo, arbustos del kit, flores y una roca al frente | — |
 
 Reglas para armar o tocar un fondo:
 
@@ -389,13 +391,50 @@ Reglas para armar o tocar un fondo:
 - Equilibrio se ve desde arriba: las piezas del kit se acuestan con
   `Quaternion.AngleAxis(giro, Vector3.forward) * Quaternion.Euler(-90, 0, 0)`.
 
+### Vegetación del kit de Quaternius
+
+Los árboles y arbustos de Atrapa, Corta y Secuencia son del [Stylized Nature
+MegaKit](https://quaternius.itch.io/stylized-nature-megakit) de Quaternius, versión
+Standard (la gratuita), licencia CC0 (`License.txt` al lado). Están en
+`unity/Assets/Art/Kits/NaturalezaQuaternius/`, aparte de los modelos propios.
+
+| Modelo | Dónde va |
+| --- | --- |
+| `Modelos/CommonTree_1`, `CommonTree_2`, `CommonTree_5` | Los árboles de los tres fondos |
+| `Prefabs/Cerezo_1`, `Prefabs/Cerezo_2` | Los árboles 1 y 2 con hojas rosadas (`HojasCerezo.mat`): los cerezos de Corta |
+| `Modelos/Bush_Common` | Los arbustos y el seto de Corta |
+
+Cómo se adaptó:
+
+- Al repo pasan solo los modelos que se usan (de la carpeta `FBX (Unity)` del zip)
+  y sus texturas bajadas a 512 px, sin mapas normales.
+- La versión gratuita no trae el shader estilizado de las imágenes del kit: los
+  materiales son URP Lit. Las hojas son tarjetas con recorte (*Alpha Clipping* 0,5
+  y las dos caras). Sus texturas, `HojasArbol.png` y `HojasArbusto.png`, se pasaron
+  a blanco conservando la forma, y el color lo pone el material: verdes cercanos a
+  la paleta (`#a3da72` y `#96cf69`) y rosa en los cerezos (`#f7b9cb`). El kit las
+  trae en un verde oliva oscuro.
+- Las texturas de hojas tienen *Mip Maps Preserve Coverage*: sin eso, los árboles
+  lejanos se ven ralos.
+- Cada FBX cambia sus materiales por los de `Materiales/` con el *Remap* del
+  importador: no se extrae ningún material del FBX.
+- Lo que no se usa del kit, a propósito: rocas y piedras (en Corta se confunden
+  con la piedra que no se corta, y en las otras escenas se veían oscuras y
+  pesadas), flores (traen rojos y naranjas que compiten con la naranja), hongos
+  naranjas y árboles secos (RNF-05). Equilibrio no usa el kit: no trae nada de
+  arrecife ni visto desde arriba.
+- En Corta la franja tapa las copas altas: los cerezos de los lados están más
+  bajos y anchos (1,25 en X y Z) y los árboles del fondo, chicos, con la copa
+  entera debajo de la franja.
+
 ### Cómo agregar o cambiar un modelo
 
 1. Solo modelos originales o con licencia CC0 (Kenney, Quaternius); CC-BY, con
    el crédito en el `License.txt`. El repo es público: nada del Asset Store ni
    sin licencia clara.
 2. El mismo estilo que lo que ya hay: low-poly redondeado, colores planos y
-   suaves de la paleta, sin texturas de detalle.
+   suaves de la paleta. Si un kit trae texturas, se bajan a 512 px y el color se
+   lleva a la paleta desde el material.
 3. Distinguible a 3 m por silueta **y** color, nada amenazante y un FBX liviano.
 4. **Si es original**, se agrega una función en `piezas.py` o `ambiente.py` y se
    exporta desde `unity/Assets/Art/Escenario`:
@@ -449,6 +488,10 @@ Los modelos de Kenney (Food Kit y Nature Kit, CC0) y los fondos de
 ficha `SigueLaSecuencia/Prefabs/Step`. Volver a uno es ponerlo en su campo; el
 fondo del río de Equilibrio, en cambio, ya no llena el cuadro: las extensiones que
 lo completaban estaban en la escena y se quitaron.
+
+Del kit propio, `ArbolRedondo`, `Cerezo` y `Arbusto` quedaron sin uso desde que
+la vegetación viene del kit de Quaternius; siguen en `Escenario/Prefabs/Kit/` y en
+`ambiente.py` de respaldo.
 
 ### Audio (RNF-06)
 
