@@ -163,12 +163,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07f7ed93f27468543b9ee3afc4a5acc8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MoviMente.Games.Equilibrio.Unity::MoviMente.Games.Equilibrio.EquilibrioView
-  fishModel: {fileID: 5381249911835940322, guid: 55363c74a9ec61b48b04756758c8a28b, type: 3}
+  fishModel: {fileID: 2913865150345747110, guid: e168a1e251b435544879be0bebc728bc, type: 3}
   environmentModel: {fileID: 8007790028672757534, guid: 43c178896cf68554db494d4571a61a8f, type: 3}
-  buoyModel: {fileID: 6164461625344000685, guid: 24fa711926af41547be1837d79f706eb, type: 3}
-  guideModel: {fileID: 6994543310911164052, guid: 975d4e8addc53a64ba1a44d3bac63e4c, type: 3}
-  buoySize: 0.45
-  guideSize: 0.35
+  buoyModel: {fileID: 4705078624252926113, guid: e6f78a70c9f1ce94d9e5949b0ebad563, type: 3}
+  guideModel: {fileID: 1936914234442549609, guid: e9850921d82817f48bfb10369cca07a9, type: 3}
+  buoySize: 0.7
+  guideSize: 0.6
   difficulty: 0
   fieldHalfWidth: 6
   fieldHeight: 7
@@ -178,7 +178,7 @@ MonoBehaviour:
   fishColor: {r: 0.9490196, g: 0.6509804, b: 0.3529412, a: 1}
   guideColor: {r: 0.24705882, g: 0.50980395, b: 0.6, a: 1}
   buoyColor: {r: 0.9372549, g: 0.7529412, b: 0.37254903, a: 1}
-  openingColor: {r: 0.14117648, g: 0.34901962, b: 0.41960785, a: 1}
+  openingColor: {r: 0.9529412, g: 0.972549, b: 0.9764706, a: 1}
   alignedColor: {r: 0.34509805, g: 0.8117647, b: 0.6509804, a: 1}
   passedFadeSeconds: 0.3
 --- !u!1 &672364090

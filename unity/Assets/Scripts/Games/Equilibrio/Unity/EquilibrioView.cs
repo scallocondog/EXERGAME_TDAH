@@ -76,6 +76,7 @@ namespace MoviMente.Games.Equilibrio
                 : CreateShape(PrimitiveType.Sphere, "Guía", NewMaterial(lit, guideColor), transform,
                     Vector3.zero, Vector3.one * 0.3f).transform;
             guide.localPosition = ToWorld(new Vec2(0f, EquilibrioRules.FlockLineY), GuideDepth);
+            ArtModels.NoShadows(guide.gameObject);
 
             difficulty = CoreSystems.Instance.TakeRequestedDifficulty(difficulty);
             CoreSystems.Instance.Runner.Begin(EquilibrioGame.CreateDefinition(onRulesCreated: Bind), difficulty,
@@ -156,6 +157,8 @@ namespace MoviMente.Games.Equilibrio
                 new Vector3(0f, 0f, 0.1f), new Vector3(width, 0.25f, 0.05f));
             CreateBuoy("Boya izquierda", root.transform, -width / 2f);
             CreateBuoy("Boya derecha", root.transform, width / 2f);
+            // Su sombra caería corrida sobre el agua y parecería un segundo aro (RNF-05).
+            ArtModels.NoShadows(root);
             gates.Add(gate.Id, new GateView { Root = root, Opening = opening.GetComponent<Renderer>() });
         }
 
