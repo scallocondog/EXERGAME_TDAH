@@ -18,6 +18,9 @@ const ERROR_MESSAGES = {
 let phase = 'idle';
 let statusLabel = 'Conectado';
 let silenceTimer = 0;
+// El juego está en pausa: el mando lo avisa y Confirmar elige en su menú.
+let paused = false;
+let slot = 0;
 
 const connection = new Connection({ onState: handleState, onMessage: handleMessage });
 
@@ -66,7 +69,7 @@ function handleState(state, msg) {
     // hasta que volvamos (RNF-07, CU-08).
     if (phase === 'calibrating' || phase === 'playing') {
       ui.showOverlay({
-        icon: '📡',
+        icon: 'senal',
         title: 'Se cortó la señal',
         help: 'No sueltes el celular, volvemos solos.',
       });
@@ -74,7 +77,9 @@ function handleState(state, msg) {
     return;
   }
 
-  statusLabel = `Mando ${msg.slot} conectado`;
+  slot = msg.slot;
+  statusLabel = `Mando ${slot} conectado`;
+  ui.setPlayer(slot);
   ui.setStatus('on', statusLabel);
   ui.hideOverlay();
   if (phase === 'idle') askPermission();
@@ -107,18 +112,29 @@ function handleError(code) {
 }
 
 function handleGameState(value) {
-  if (value === 'playing') return ui.hideOverlay();
+  if (value === 'playing') {
+    ui.hideOverlay();
+    return endPause();
+  }
   if (value === 'paused') {
-    // RF-19: la pausa se avisa sin regañar; el juego espera (RNF-05).
-    return ui.showOverlay({ icon: '⏸', title: 'Juego en pausa', help: 'Mira la pantalla grande' });
+    // RF-08, RF-19: la pausa no tapa el mando. El menú de la pantalla grande se
+    // elige inclinando y con Confirmar; se avisa sin regañar (RNF-05).
+    paused = true;
+    ui.hideOverlay();
+    return ui.setPaused(true);
   }
   if (value === 'disconnected') {
-    ui.showOverlay({ icon: '📺', title: 'El juego se cerró', help: 'Vuelve a abrirlo en la PC' });
+    ui.showOverlay({ icon: 'tv', title: 'El juego se cerró', help: 'Vuelve a abrirlo en la PC' });
   }
 }
 
+function endPause() {
+  paused = false;
+  ui.setPaused(false);
+}
+
 function waitForGame() {
-  ui.showOverlay({ icon: '📡', title: 'Conectando con el juego' });
+  ui.showOverlay({ icon: 'senal', title: 'Conectando con el juego' });
 }
 
 // --- sensores y calibración (RF-03, RF-05, CU-03) ---
@@ -179,7 +195,12 @@ function wireButtons() {
   ui.els.noSensorsButton.addEventListener('click', startCalibration);
 
   // pointerdown y no click: el gesto tiene que salir en cuanto el dedo toca (RNF-01).
-  onPress(ui.els.confirmButton, () => send('confirm'));
+  onPress(ui.els.confirmButton, () => {
+    send('confirm');
+    // Confirmar del Mando 1 en el menú de pausa la cierra (seguir, reiniciar o
+    // salir): el aviso se quita al tocar, sin esperar el "playing" de Unity.
+    if (paused && slot === 1) endPause();
+  });
   onPress(ui.els.pauseButton, () => send('pause'));
   onPress(ui.els.recenterButton, () => {
     send('recenter');
@@ -191,12 +212,19 @@ function wireButtons() {
   document.addEventListener('contextmenu', (event) => event.preventDefault());
 }
 
+// is-pressed y no :active: con preventDefault en pointerdown, el navegador del
+// celular no siempre marca :active, y el botón tiene que bajar al tocarlo.
 function onPress(button, action) {
+  const release = () => button.classList.remove('is-pressed');
   button.addEventListener('pointerdown', (event) => {
     event.preventDefault();
+    button.classList.add('is-pressed');
     action();
     vibrate('tap');
   });
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('pointerleave', release);
 }
 
 function send(action) {

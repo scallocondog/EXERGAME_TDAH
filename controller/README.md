@@ -11,8 +11,9 @@ framework: tiene que cargar rápido en cualquier celular.
 ```
 controller/
 ├── public/               lo que el servidor sirve tal cual
-│   ├── index.html        una sección por pantalla, solo una visible a la vez
-│   ├── styles.css        botones grandes, alto contraste, sin distractores
+│   ├── index.html        una sección por pantalla, solo una visible a la vez, y los íconos
+│   ├── styles.css        botones grandes, alto contraste, sin distractores; tokens de la TV
+│   ├── fuentes/          Nunito en woff2 (la de la TV, recortada a latín) y su OFL.txt
 │   └── js/
 │       ├── main.js         orquesta el flujo: sala → permiso → calibrar → jugar
 │       ├── connection.js   Socket.io: join, reconexión con backoff (RF-02, RF-07)
@@ -53,8 +54,19 @@ sensores no pasa de la pantalla de calibración.
 | `calibrate` | Reposo de 2 s con anillo de avance (CU-03) |
 | `pad` | Confirmar, recentrar y pausa (RF-08, RF-19, CU-07) |
 
-Encima de todas, una barra de estado siempre visible y un aviso a pantalla
-completa para pausa y desconexión (RF-07).
+Encima de todas, una píldora de estado siempre visible y un aviso a pantalla
+completa solo para la conexión perdida y el juego cerrado (RF-07).
+
+**Pausa.** No tapa el mando: el menú de pausa de la TV se elige inclinando y
+con Confirmar (RF-08, RF-19). En `pad` aparece el aviso "Juego en pausa" sobre
+Confirmar y el botón de pausa pasa a decir "Seguir" (pausar otra vez la cierra).
+
+**Diseño.** Los colores son los tokens de la TV (`docs/ux/sistema-visual.md`
+§2), la fuente es Nunito y los íconos son los de `docs/ux/iconos/` en un sprite
+de `index.html` (recentrar, señal y TV son nuevos, con el mismo trazo).
+Confirmar lleva el color del mando, el mismo de su píldora en la TV
+(`Tema.uss`): celeste el 1 y naranja el 2 (RF-20). Los botones tienen sombra sólida y bajan al tocarlos
+(clase `is-pressed`), y de costado Confirmar pasa a la derecha a toda la altura.
 
 ## Reglas
 

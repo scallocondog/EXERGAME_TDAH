@@ -26,8 +26,13 @@ const overlay = document.getElementById('overlay');
 const overlayIcon = document.getElementById('overlay-icon');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayHelp = document.getElementById('overlay-help');
+const pauseNote = document.getElementById('pause-note');
+const pauseIcon = document.getElementById('pause-icon');
+const pauseLabel = document.getElementById('pause-label');
+const pauseHelp = document.getElementById('pause-help');
 
 let statusTimer = 0;
+let player = 1;
 
 export function showScreen(name) {
   for (const [key, el] of screens) el.hidden = key !== name;
@@ -56,8 +61,26 @@ export function setRingProgress(value) {
   els.ringProgress.style.strokeDashoffset = String(RING_LENGTH * (1 - clamped));
 }
 
+// RF-20: cada mando lleva el color de su píldora en la TV.
+export function setPlayer(slot) {
+  player = slot;
+  document.documentElement.dataset.mando = String(slot);
+}
+
+// RF-19: en pausa, el mando lo dice sin tapar Confirmar, que elige en el menú de
+// la TV. Pausa otra vez la cierra, así que ese botón pasa a decir "Seguir".
+// El menú lo maneja solo el Mando 1 (RF-08).
+export function setPaused(paused) {
+  pauseNote.hidden = !paused;
+  pauseHelp.textContent =
+    player === 1 ? 'Inclina para elegir y toca Confirmar' : 'El Mando 1 elige en la pantalla grande';
+  pauseIcon.setAttribute('href', paused ? '#i-jugar' : '#i-pausa');
+  pauseLabel.textContent = paused ? 'Seguir' : 'Pausa';
+}
+
+// icon: el nombre de un ícono del sprite de index.html ('senal', 'tv'...).
 export function showOverlay({ icon, title, help = '' }) {
-  overlayIcon.textContent = icon;
+  overlayIcon.setAttribute('href', `#i-${icon}`);
   overlayTitle.textContent = title;
   overlayHelp.textContent = help;
   overlay.hidden = false;

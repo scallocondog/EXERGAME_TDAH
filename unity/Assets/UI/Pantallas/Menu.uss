@@ -18,8 +18,11 @@
     margin-left: 16px;
 }
 
-/* El Mando 2 queda tenue hasta que el código marque .conectado (dato Link.IsPadConnected(2)) */
+/* El Mando 2 queda tenue hasta que el código marque .conectado (dato Link.IsPadConnected(2)).
+   RF-20 es deseable y ningún minijuego usa todavía el Mando 2: la píldora no se muestra.
+   Cuando haya un modo de dos jugadores, se quita el display: none. */
 .pildora--mando2 {
+    display: none;
     opacity: 0.5;
 }
 

@@ -194,6 +194,10 @@ controlan desde el celular, así que la píldora de música es solo un indicador
 no una opción más. El Mando 2 se une en cualquier momento con el mismo código:
 mientras no está, su píldora va punteada y muestra el código ("Mando 2 · TCXG").
 
+Por ahora la píldora del Mando 2 **no se muestra** (`display: none` en
+`Menu.uss`): RF-20 es deseable y los cuatro minijuegos usan solo el Mando 1.
+Vuelve cuando haya un modo de dos jugadores.
+
 Abajo, una barra de 150 px con cómo se usa el mando: "Inclina para elegir ·
 Botón para entrar", cada frase con su ícono.
 
@@ -566,7 +570,8 @@ Qué decide la UI y qué no:
   (`Iconos/UiCandado.svg`). La ayuda de abajo son fichas sueltas. Al cambiar de
   pantalla, la nueva entra una vez con fundido y 24 px (§5) y se queda quieta.
 - Al entrar al menú, Unity le manda al mando el estado `playing`: si se salió
-  desde la pausa, eso le quita la capa "Juego en pausa" que tapaba el botón.
+  desde la pausa, eso le quita al mando el aviso "Juego en pausa". El aviso ya no
+  tapa Confirmar, que es el que elige en el menú de pausa (`controller/README.md`).
 - El puntaje en pantalla usa `Metrics/` (RF-15): 10 por acierto. Estrellas: 3 con el 80 % de aciertos o más,
   2 con el 50 % o más y 1 si no. Solo se ven las ganadas, nunca un hueco.
 - El "+10" y "3 seguidos" salen debajo del puntaje: la UI no sabe dónde está el
