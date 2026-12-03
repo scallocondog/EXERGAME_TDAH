@@ -1,11 +1,11 @@
 // RF-01, RF-04: arranque del servidor (HTTPS + Express + Socket.io + WebSocket de Unity)
-import { existsSync, readFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import QRCode from 'qrcode';
 import { Server } from 'socket.io';
+import { ensureCredentials } from './certificate.js';
 import { findLanAddresses, findRoutedAddress, pickHostAddress } from './lan-address.js';
 import { Relay } from './relay/relay.js';
 import { attachSocketIo } from './relay/socketio-transport.js';
@@ -16,12 +16,16 @@ import { createValidator, RateLimiter } from './validation/index.js';
 const PORT = Number(process.env.PORT ?? 3443);
 const UNITY_PORT = Number(process.env.UNITY_PORT ?? 3444);
 const SWEEP_INTERVAL_MS = 250;
-const CERT_DIR = fileURLToPath(new URL('../certs/', import.meta.url));
+// El juego instalado no puede escribir en Archivos de programa: pasa una carpeta
+// del usuario en CERT_DIR (docs/build-windows.md).
+const CERT_DIR = process.env.CERT_DIR ?? fileURLToPath(new URL('../certs/', import.meta.url));
 const CONTROLLER_DIR = fileURLToPath(new URL('../../controller/public/', import.meta.url));
 
+watchParentProcess(Number(process.env.MOVIMENTE_PARENT_PID));
+
 const lanAddresses = findLanAddresses();
-const hostIp = process.env.HOST_IP ?? pickHostAddress(lanAddresses, await findRoutedAddress()) ?? '127.0.0.1';
-const credentials = loadCredentials();
+const hostIp = process.env.HOST_IP || pickHostAddress(lanAddresses, await findRoutedAddress()) || '127.0.0.1';
+const credentials = await loadCredentials();
 const origin = `${credentials ? 'https' : 'http'}://${hostIp}:${PORT}`;
 const joinUrl = (room) => `${origin}/?room=${room}`;
 
@@ -59,7 +63,7 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`Unity se conecta a ws://127.0.0.1:${UNITY_PORT}${UNITY_WS_PATH}`);
   if (!credentials) {
     console.warn(
-      'AVISO: no hay key.pem y cert.pem en server/certs/, se sirve por HTTP.\n' +
+      `AVISO: no se pudo leer ni crear el certificado en ${CERT_DIR}, se sirve por HTTP.\n` +
         '       El celular NO entregará los sensores sin HTTPS (ver server/certs/README.md).',
     );
   }
@@ -70,11 +74,37 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('Esperando que el juego cree una sala...');
 });
 
-function loadCredentials() {
-  const keyPath = `${CERT_DIR}key.pem`;
-  const certPath = `${CERT_DIR}cert.pem`;
-  if (!existsSync(keyPath) || !existsSync(certPath)) return null;
-  return { key: readFileSync(keyPath), cert: readFileSync(certPath) };
+// Los de mkcert del equipo se usan tal cual; si no hay, se genera uno (RNF-04).
+// CERT_RENEW=1 además lo rehace cuando la IP cambia: lo pone el juego instalado.
+async function loadCredentials() {
+  try {
+    const { key, cert, generated } = await ensureCredentials(CERT_DIR, {
+      hostIp,
+      ips: lanAddresses.map((a) => a.address),
+      renew: process.env.CERT_RENEW === '1',
+    });
+    if (generated) console.log(`Certificado autofirmado nuevo en ${CERT_DIR} para ${hostIp}`);
+    return { key, cert };
+  } catch (error) {
+    console.warn(`No se pudo preparar el certificado: ${error.message}`);
+    return null;
+  }
+}
+
+// El juego instalado lanza este servidor y pasa su PID: si el juego se cierra o
+// se cae, el servidor se va con él y no deja los puertos ocupados.
+function watchParentProcess(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return;
+  setInterval(() => {
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      if (error.code === 'ESRCH') {
+        console.log(`El juego (PID ${pid}) se cerró: se apaga el servidor.`);
+        process.exit(0);
+      }
+    }
+  }, 2000).unref();
 }
 
 async function printRoomQr(room, url) {

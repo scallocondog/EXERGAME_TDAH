@@ -6,6 +6,9 @@ yarn-error.log*
 dist/
 .cache/
 
+# Instalador generado por instalador/construir.ps1 (se sube al Release, no al repo)
+instalador/salida/
+
 # Variables de entorno y secretos
 .env
 .env.*

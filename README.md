@@ -38,6 +38,11 @@ mando.
 La primera vez el celular pedirá aceptar el certificado autofirmado: es normal
 en red local y es lo que permite al navegador entregar los sensores.
 
+Para jugar sin herramientas de desarrollo está el instalador de Windows
+(`MoviMente-Setup-<versión>.exe`): trae el juego y el servidor, y el servidor
+arranca solo al abrir el juego. Cómo se arma y cómo se usa:
+[docs/build-windows.md](docs/build-windows.md).
+
 ## Documentación
 
 | Documento | Para qué |
@@ -47,6 +52,7 @@ en red local y es lo que permite al navegador entregar los sensores.
 | [docs/arquitectura.md](docs/arquitectura.md) | Capas, módulos y decisiones |
 | [docs/protocolo-ws.md](docs/protocolo-ws.md) | Contrato de mensajes entre mando, servidor y Unity |
 | [docs/juego-y-servidor.md](docs/juego-y-servidor.md) | Cómo funcionan por dentro las salas, la red, los gestos y los minijuegos |
+| [docs/build-windows.md](docs/build-windows.md) | Cómo se arma el instalador `.exe` y cómo se juega con él |
 | [docs/equipo-y-responsabilidades.md](docs/equipo-y-responsabilidades.md) | Quién hace qué y quién es dueño de cada carpeta |
 | [docs/ux/sistema-visual.md](docs/ux/sistema-visual.md) | Diseño de las pantallas del juego, con maqueta navegable |
 | [docs/trazabilidad.md](docs/trazabilidad.md) | Estado de cada requisito |

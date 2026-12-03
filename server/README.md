@@ -13,6 +13,7 @@ también la página del mando por HTTPS.
 server/
 ├── src/
 │   ├── index.js          arranque: HTTPS + Express + Socket.io, imprime URL y QR
+│   ├── certificate.js    certificado autofirmado si no hay uno (RNF-04)
 │   ├── rooms/            códigos de sala, emparejamiento, slots 1 y 2 (RF-01, RF-20)
 │   ├── relay/            retransmisión mando ↔ Unity, canales Socket.io y /unity, desconexión (RF-04, RF-07)
 │   └── validation/       rangos, frecuencia, mensajes malformados
@@ -35,9 +36,16 @@ Variables opcionales:
 | `PORT` | `3443` | Puerto HTTPS del servidor (mando y red local) |
 | `UNITY_PORT` | `3444` | Puerto local de Unity: solo `127.0.0.1`, sin certificado |
 | `HOST_IP` | primera IP privada detectada | IP que va en la URL del QR; fijarla si la PC tiene varias (VPN, VirtualBox) |
+| `CERT_DIR` | `server/certs/` | Carpeta del certificado |
+| `CERT_RENEW` | — | Con `1`, rehace el certificado si no cubre `HOST_IP` o le quedan menos de 7 días |
+| `MOVIMENTE_PARENT_PID` | — | PID del juego: si ese proceso termina, el servidor se cierra solo |
 
-Sin `certs/key.pem` y `certs/cert.pem` arranca por HTTP y avisa: sirve para
-probar con Unity en la misma PC, pero el celular no entregará los sensores.
+Las tres últimas las pone el juego instalado al arrancar su servidor
+([docs/build-windows.md](../docs/build-windows.md)); en desarrollo no hacen falta.
+
+Sin `certs/key.pem` y `certs/cert.pem`, genera un certificado autofirmado y lo
+guarda ahí. Solo si no puede leerlo ni crearlo arranca por HTTP y avisa: sirve
+para probar con Unity en la misma PC, pero el celular no entregará los sensores.
 
 Cada vez que el juego crea una sala, la terminal imprime la URL y el QR. Unity
 puede descargar el QR como imagen en `GET /qr/<código>` (404 si la sala no existe).
@@ -70,9 +78,9 @@ El rol de cada conexión lo decide su primer mensaje: `create_room` → juego,
 
 ## HTTPS local
 
-Los navegadores solo entregan los sensores por HTTPS. Cada integrante genera su
-certificado en `certs/` (ver [certs/README.md](certs/README.md)); no se
-commitean. El celular mostrará una advertencia la primera vez: es esperable en
+Los navegadores solo entregan los sensores por HTTPS. Cada integrante tiene su
+certificado en `certs/`: el que genera el servidor o uno de mkcert (ver
+[certs/README.md](certs/README.md)). No se commitean. El celular mostrará una advertencia la primera vez: es esperable en
 red local.
 
 Contrato de mensajes: [../docs/protocolo-ws.md](../docs/protocolo-ws.md)

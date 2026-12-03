@@ -56,6 +56,7 @@ MoviMente/
 │   └── certs/           certificados locales HTTPS (NO se commitean)
 ├── unity/               Proyecto Unity (cliente WS, gestos, minijuegos, UI, métricas)
 ├── docs/                Requisitos, arquitectura, protocolo, UX, plan de pruebas
+├── instalador/          Instalador de Windows con Inno Setup (docs/build-windows.md)
 ├── tests/               Pruebas de latencia, reconexión, compatibilidad
 └── .github/             Plantillas de PR e issues
 ```
